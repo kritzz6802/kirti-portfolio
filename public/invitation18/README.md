@@ -3,7 +3,7 @@
 **Format:** a traditional Hindu wedding invitation in **Gujarati + English**, played as a 9:16 film. It follows a
 reference wedding-invitation reel scene by scene — the swing, the ink-blot Ganesha, the names, then one picture per
 function with the bride and groom in their own outfits — with Kirti & Dharmil's own names, dates, venue and RSVP.
-The couple's pictures are AI-made (see *The couple's pictures* below); the Ganesha scene and the venue drive are
+The couple's pictures are AI-made cartoon illustrations (see *The couple's pictures* below); the Ganesha scene and the venue drive are
 drawn as SVG. None of the reel's pictures are used. It is one of the Kirti & Dharmil invitations; the gallery at
 `/invite/` links them all.
 
@@ -48,15 +48,19 @@ still advance but the movement inside them stops.
 
 ## The couple's pictures
 
-`assets/scenes/<scene>.jpg` are 768 x 1360 (9:16) pictures of Kirti and Dharmil, one per function, each in its own
-outfits, setting and **pose** with calm sky above them for the words (swing, cheering, showing the ring, namaste, haldi,
-dancing, garland wave, like the poses in the reference reel). They were made by editing one clear photo of the couple
-with the FLUX.2 Klein image-to-image model (Apify actor `danitn11/flux2-klein-image-generator`): the prompt keeps the
-faces and hair and changes the pose, clothes, jewellery and setting, and a close-up of the two faces is passed as a
-second reference. The faces are therefore close to the photo but not exact, and they drift a little more when the
-pose changes. To change a look, edit the same photo with a new prompt, save it as 768 x 1360 JPEG over the file
-here and check the words still clear the couple's heads (`names`, `engage`, `mandap`, `haldi`, `sangeet` and `wedding` were shifted down 13-20%
-with a mirrored strip of sky at the top for that, which frames the standing couples from about the knees up). The `finale` scene reuses `wedding.jpg` under a stronger veil.
+`assets/scenes/<scene>.jpg` are 768 x 1360 (9:16) **cartoon illustrations** of Kirti and Dharmil, one per function, each in
+its own outfits, setting, pose and reaction (swing, cheering, showing the ring, namaste, haldi dab, dancing twirl,
+garland wave, like the poses in the reference reel), with calm sky above them for the words. They are hand-painted-style
+cartoons, not photographs. They were made with the FLUX.2 Klein image-to-image model (Apify actor
+`danitn11/flux2-klein-image-generator`): one clear photo of the couple is the base so the faces and hair carry over, a
+painted cartoon picture is passed as the style reference, and a close-up of the two faces as a third reference. The
+faces are therefore cartoon likenesses (moustache, hair, smiles, bindi), close but not exact. To make the words clear
+the couple's heads, each cartoon was then shrunk and the model repainted the new sky and scenery around it (the
+`names`, `engage`, `mandap`, `sangeet` and `wedding` pictures; `haldi` and `prologue` were shifted down 10-15% with a
+mirrored strip of sky instead), and `mandap` and `wedding` have a stronger veil (`.veil--mandap`, `.veil--wedding` in
+`styles.css`) because the flower arch sits behind their date. The `finale` scene reuses `wedding.jpg` under a stronger
+veil. To change a look, generate a new cartoon the same way, save it as a 768 x 1360 JPEG over the file here and check
+the words still clear the couple's heads.
 
 ## Edit the content
 
