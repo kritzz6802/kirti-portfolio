@@ -3,47 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f0c3c6" />
+    <meta name="theme-color" content="#f6ece0" />
     <title>Kirti &amp; Dharmil — Wedding Invitation · લગ્ન આમંત્રણ</title>
     <meta name="description" content="Kirti Koyani &amp; Dharmil Jarsaniya — wedding celebrations, 31 January to 2 February 2027. કીર્તિ &amp; ધર્મિલ — લગ્ન આમંત્રણ." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6d9d6'/%3E%3Cpath d='M6 27V15C6 7 26 7 26 15V27Z' fill='none' stroke='%23a63a3a' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23c9192f'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Noto+Serif+Gujarati:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Great+Vibes&family=Noto+Serif+Gujarati:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
 
   <body>
-    <main class="stage" id="stage" data-sky="dusk" data-land="high" aria-label="Wedding invitation of Kirti and Dharmil, in Gujarati and English">
-      <!-- the set, back to front: sky, palace, lit windows, garden, terrace + couple + urns, the carved arch, the lit chandelier and lights, paper grain -->
-      <div class="sky" aria-hidden="true">
-        <i class="sky__l sky__l--dawn"></i><i class="sky__l sky__l--noon"></i><i class="sky__l sky__l--golden"></i><i class="sky__l sky__l--dusk"></i><i class="sky__l sky__l--night"></i>
-        <i class="stars"></i>
-        <i class="cloud cloud--1"></i><i class="cloud cloud--2"></i><i class="cloud cloud--3"></i>
-        <i class="orb orb--sun"></i><i class="orb orb--moon"></i>
-      </div>
-      <div class="set" id="art"></div>
-      <div class="set set--lit" id="glow"></div>
-      <div class="set" id="garden"></div>
-      <div class="set" id="front"></div>
-      <div class="set" id="frame"></div>
-      <div class="set set--lit" id="lights"></div>
+    <main class="stage" id="stage" data-scene="prologue" aria-label="Wedding invitation of Kirti and Dharmil, in Gujarati and English">
+      <!-- gradients and patterns every illustration shares -->
+      <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs id="defs"></defs></svg>
+
+      <!-- the scenes: one illustrated page each, played in order -->
+      <div class="film" id="film"></div>
       <div class="paper" aria-hidden="true"></div>
       <div class="fx" id="fx" aria-hidden="true"></div>
 
-      <div class="film" id="film"></div>
-
       <!-- the poster you see before opening -->
-      <section class="cover" id="cover" aria-labelledby="cover-title">
+      <section class="cover" id="cover" aria-labelledby="cover-names">
         <div class="cover__text">
-          <p class="cover__bless" id="cover-bless" lang="gu"></p>
-          <h1 class="cover__title" id="cover-title">Wedding</h1>
-          <p class="cover__names" id="cover-names"></p>
-          <div class="datebar datebar--cover" id="cover-dates"></div>
-          <p class="cover__year" id="cover-year"></p>
+          <p class="cover__bless gu" id="cover-bless" lang="gu"></p>
+          <h1 class="cover__names" id="cover-names"></h1>
+          <p class="cover__dates" id="cover-dates"></p>
           <p class="cover__script" id="cover-script"></p>
         </div>
         <button class="open" id="open-btn" type="button"><span class="open__ring" aria-hidden="true"></span>Open the invitation<span class="open__gu" lang="gu">આમંત્રણ ખોલો</span></button>
@@ -72,6 +60,8 @@
 
     <script src="core.js" defer></script>
     <script src="art.js" defer></script>
+    <script src="people.js" defer></script>
+    <script src="scenes-art.js" defer></script>
     <script src="script.js" defer></script>
   </body>
 </html>

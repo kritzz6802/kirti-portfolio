@@ -1,185 +1,260 @@
 /* =============================================================================
    Wedding invitation film — scenes and player.
-   Wording comes from core.js (invitationData), the set from art.js.
-   One painted set stays on screen; each scene only adds its words and tells the
-   set where to put the camera (data-land) and what hour it is (data-sky).
+   Built scene by scene like the reference reel:
+
+     swing arch -> palace garden + Ganesha ink -> names (couple dancing)
+     -> Engagement -> the drive to the venue -> Mandap & Mamera -> Haldi
+     -> Sangeet -> Wedding -> RSVP
+
+   Wording comes from core.js (invitationData); the illustrations from art.js,
+   people.js and scenes-art.js. Each scene plays on its own timer; the words are
+   timed with CSS delays (--d) so they land together with the art.
    ========================================================================== */
 
 'use strict'
 
 const F = buildFields()
-const SCENE_MS = 9000
 const e = escapeHtml
 
 /* ---------------------------------------------------------------- small builders */
-const guLine = (text, cls = 'line-gu', d = 0) => `<p class="${cls} gu rv" lang="gu" style="--d:${d}s">${e(text)}</p>`
-const orn = (d = 0) => `<div class="orn rv" style="--d:${d}s" aria-hidden="true"><i></i></div>`
+const rv = (cls, html, d = 0, tag = 'p') => `<${tag} class="${cls} rv" style="--d:${d}s">${html}</${tag}>`
+const guRv = (text, cls, d) => `<p class="${cls} gu rv" lang="gu" style="--d:${d}s">${e(text)}</p>`
+
+// letters appear one after another (English only; Gujarati letters join up, so it fades in as a line)
+function typed(text, d = 0, step = 0.045, cls = '') {
+  const chars = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter().segment(text)].map((s) => s.segment) : [...text]
+  return `<span class="typed ${cls}" role="text" aria-label="${e(text)}">${chars.map((ch, i) => `<span aria-hidden="true" style="--d:${(d + i * step).toFixed(2)}s">${ch === ' ' ? '&nbsp;' : e(ch)}</span>`).join('')}</span>`
+}
 
 // the date block of the reference: weekday | big date | month, then the year between two rules
-function dateBar(day, d = 0) {
+function dateBox(day, d = 0) {
   return `
-    <div class="datebar rv" style="--d:${d}s">
-      <span class="side side--l">${e(day.weekday)}<small lang="gu">${e(day.weekdayGu)}</small></span>
-      <span class="num">${day.dayLabel}<sup>${day.ord}</sup></span>
-      <span class="side side--r">${e(day.monthName)}<small lang="gu">${e(day.monthGu)}</small></span>
+    <div class="db" style="--d:${d}s">
+      <span class="db__side db__side--l">${e(day.weekday)}<small class="gu" lang="gu">${e(day.weekdayGu)}</small></span>
+      <span class="db__num"><i></i>${day.dayLabel}<sup>${day.ord}</sup><i></i></span>
+      <span class="db__side db__side--r">${e(day.monthName)}<small class="gu" lang="gu">${e(day.monthGu)}</small></span>
     </div>
-    <p class="year rv" style="--d:${d + 0.2}s"><b></b>${day.year}<b></b></p>`
+    <p class="db__year rv" style="--d:${d + 0.8}s"><b></b>${day.year}<b></b></p>`
 }
 
-function dayTitle(day, d = 0) {
-  return `<h2 class="dtitle${day.title.en.length > 14 ? ' dtitle--long' : ''} rv" style="--d:${d}s"><span class="script">${e(day.title.en)}</span><span class="gu" lang="gu">${e(day.title.gu)}</span></h2>`
-}
-
-function schedule(day, { start = 1.2, step = 0.5, tight = false } = {}) {
-  return `<ol class="sched${tight ? ' sched--tight' : ''}">${day.events
+function sched(events, start = 0, step = 0.5) {
+  return `<ol class="sched">${events
     .map((ev, i) => `<li class="rv" style="--d:${(start + i * step).toFixed(2)}s"><time>${e(ev.label)}</time><span><span class="en">${e(ev.en)}</span><span class="gu" lang="gu">${e(ev.gu)}</span></span></li>`)
     .join('')}</ol>`
+}
+
+function title(en, gu, d = 0) {
+  return `<h2 class="ttl${en.length > 12 ? ' ttl--long' : ''} rv" style="--d:${d}s"><span class="script">${e(en)}</span><span class="gu ttl__gu" lang="gu">${e(gu)}</span></h2>`
+}
+
+// Ganesha's strokes draw one after another
+function ganesha(cls) {
+  let k = 0
+  return ganeshaSvg(cls).replace(/<path /g, () => `<path style="--k:${k++}" `)
 }
 
 function petals(colours, n = 16) {
   return Array.from({ length: n }, (_, i) =>
     `<i class="petal" style="--x:${(i * (100 / n) + rand(0, 100 / n)).toFixed(1)}%;--c:${colours[i % colours.length]};--t:${rand(6, 10).toFixed(1)}s;--dl:${rand(0, 6).toFixed(1)}s;--sw:${rand(-14, 14).toFixed(0)}cqw;--s:${rand(1.6, 3).toFixed(1)}cqw"></i>`).join('')
 }
-
 const PETALS = ['#e8579a', '#f2c14e', '#fff6ea', '#c9192f']
+const YELLOW = ['#f6b800', '#ffd34a', '#ff9f1c', '#fff2b0']
+const ROSE = ['#f4a3bb', '#fde1e8', '#f08aa8', '#fff6ea']
+
+/* ---------------------------------------------------------------- the ink blot that turns into Ganesha */
+function ink() {
+  const drops = Array.from({ length: 26 }, () => {
+    const a = rand(0, Math.PI * 2)
+    const r = rand(26, 58)
+    return `<circle cx="${(60 + Math.cos(a) * r).toFixed(1)}" cy="${(60 + Math.sin(a) * r * 0.8).toFixed(1)}" r="${rand(0.8, 3.6).toFixed(1)}" style="--dx:${(Math.cos(a) * rand(6, 22)).toFixed(1)}px;--dy:${(Math.sin(a) * rand(6, 18)).toFixed(1)}px;animation-delay:${rand(0, 0.5).toFixed(2)}s"/>`
+  }).join('')
+  return `<svg class="ink" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><filter id="rough" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16"/></filter></defs>
+    <g filter="url(#rough)"><ellipse class="ink__blot" cx="60" cy="62" rx="30" ry="22" fill="#2a3aa6"/><g class="ink__drops" fill="#2a3aa6">${drops}</g></g>
+  </svg>`
+}
+
+/* ---------------------------------------------------------------- the wedding set (palace, fire, arch) — used twice */
+function weddingSet(settled) {
+  const w = Scenes.wedding()
+  return `
+    <div class="${settled ? '' : 'rise '}set">${w.back}${w.garden}${w.front}</div>
+    ${w.fireworks}
+    <div class="set set--arch">${w.arch}</div>
+    <div class="set set--lit">${w.lights}</div>
+    <div class="set set--lit">${w.glow}</div>
+    ${settled ? '' : '<div class="flash" aria-hidden="true"></div>'}`
+}
 
 /* ---------------------------------------------------------------- the scenes */
 function buildScenes() {
   const [d1, d2, d3] = F.days
+  const [mandap, mamera, lunch2, haldi, sangeet, dinner2] = d2.events
+  const v = F.venue
   const s = []
 
+  // 1. the opening swing; the garden rises under it as the arch fades (like the reel)
   s.push({
-    key: 'blessing',
+    key: 'prologue',
+    label: 'Kirti & Dharmil',
+    ms: 5600,
+    art: Scenes.garden() + Scenes.swing(),
+    text: '',
+  })
+
+  // 2. the garden: an ink blot, Ganesha, the blessing
+  s.push({
+    key: 'garden',
     label: 'Shree Ganeshaya Namah',
-    sky: 'dusk',
-    land: 'high',
-    ms: 8500,
-    html: `<div class="txt" style="--top:20.5cqh">
-      ${ganeshaSvg('ganesha rv')}
-      <p class="bless gu rv" lang="gu" style="--d:1.1s">${e(F.blessing.gu)}</p>
-      <p class="bless-en rv" style="--d:1.5s">|| ${e(F.blessing.en)} ||</p>
-      ${orn(2)}
-      ${guLine(F.blessing.guLine, 'line-gu', 2.3)}
-      <p class="line rv" style="--d:2.6s">${e(F.blessing.enLine)}</p>
+    ms: 7600,
+    art: Scenes.garden(),
+    text: `<div class="txt" style="--top:11cqh">
+      ${ink()}
+      ${ganesha('ganesha')}
+      <p class="bless gu rv" lang="gu" style="--d:4.1s">${e(F.blessing.gu)}</p>
+      <p class="bless-en" aria-label="${e(F.blessing.en)}">${typed(F.blessing.en.toUpperCase(), 4.7, 0.055)}</p>
     </div>`,
   })
 
+  // 3. the names; the couple dance up from the bottom
   s.push({
-    key: 'bride',
+    key: 'names',
     label: 'The invitation',
-    sky: 'dusk',
-    land: 'mid',
-    html: `<div class="txt" style="--top:22cqh">
-      <p class="eyebrow rv" style="--d:.2s">Together with their families</p>
-      <p class="eyebrow eyebrow--gu gu rv" lang="gu" style="--d:.4s">સહ પરિવાર</p>
-      ${orn(0.6)}
-      <p class="parents rv" style="--d:.9s">${e(F.brideParents.en)}</p>
-      ${guLine(F.brideParents.gu, 'parents-gu', 1.1)}
-      <p class="line rv" style="--d:1.9s;margin-top:3.2cqw">invite you to the wedding of their daughter</p>
-      ${guLine('તેમની સુપુત્રીના શુભ લગ્ન પ્રસંગે આપ સૌને હાર્દિક આમંત્રણ', 'line-gu', 2.1)}
-      <p class="script name rv" style="--d:2.9s;margin-top:2cqw">${e(F.bride.name)}</p>
-      <p class="name-gu gu rv" lang="gu" style="--d:3.3s">ચિ. ${e(F.bride.gu)}</p>
+    ms: 11000,
+    art: `${Scenes.garden()}<svg class="art dance" viewBox="-40 0 440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(176 652) scale(1.34)">${People.dancers()}</g></svg>`,
+    ghost: `<div class="txt txt--ghost" style="--top:11cqh">${ganesha('ganesha ganesha--done')}<p class="bless gu" lang="gu">${e(F.blessing.gu)}</p><p class="bless-en">${e(F.blessing.en.toUpperCase())}</p></div>`,
+    text: `<div class="txt txt--names" style="--top:10cqh">
+      ${rv('intro', e(F.blessing.enLine) + ', we invite you to witness the magical moment when', 0.9)}
+      ${guRv(F.blessing.guLine, 'intro-gu', 1.1)}
+      ${rv('nm script', `${e(F.bride.name)} ${e(F.bride.surname)}`, 1.7)}
+      ${rv('par', `(D/o ${e(F.brideParents.en)})`, 2.2)}
+      ${guRv(`ચિ. ${F.bride.gu} · સુપુત્રી ${F.brideParents.gu}`, 'par-gu', 2.4)}
+      ${rv('ties script', 'Ties the Knot with', 3.4)}
+      ${guRv('સાથે લગ્નગ્રંથિથી જોડાશે', 'par-gu', 3.6)}
+      ${rv('nm script', `${e(F.groom.name)} ${e(F.groom.surname)}`, 4.3)}
+      ${rv('par', `(S/o ${e(F.groomParents.en)})`, 4.8)}
+      ${guRv(`ચિ. ${F.groom.gu} · સુપુત્ર ${F.groomParents.gu}`, 'par-gu', 5)}
+      ${rv('para', 'A tale of love, family and new beginnings is about to unfold.', 6)}
     </div>`,
+    fx: ROSE,
   })
 
+  // 4. Engagement — 31 January
   s.push({
-    key: 'groom',
-    label: 'The families',
-    sky: 'dusk',
-    land: 'mid',
-    html: `<div class="txt" style="--top:22cqh">
-      <p class="eyebrow rv" style="--d:.2s">to be united in marriage with</p>
-      <p class="eyebrow eyebrow--gu gu rv" lang="gu" style="--d:.4s">સાથે લગ્નગ્રંથિથી જોડાશે</p>
-      <p class="script name rv" style="--d:.9s;margin-top:3cqw">${e(F.groom.name)}</p>
-      <p class="name-gu gu rv" lang="gu" style="--d:1.3s">ચિ. ${e(F.groom.gu)}</p>
-      ${orn(1.8)}
-      <p class="eyebrow rv" style="--d:2.1s">son of</p>
-      <p class="eyebrow eyebrow--gu gu rv" lang="gu" style="--d:2.2s">સુપુત્ર</p>
-      <p class="parents rv" style="--d:2.5s;margin-top:1.6cqw">${e(F.groomParents.en)}</p>
-      ${guLine(F.groomParents.gu, 'parents-gu', 2.7)}
+    key: 'engage',
+    label: `${d1.long} · Engagement`,
+    ms: 9500,
+    art: Scenes.engagement(),
+    text: `<div class="txt" style="--top:10cqh">
+      ${title('Engagement', d1.title.gu, 1.4)}
+      <p class="tag">${typed('A promise for a lifetime', 2.4)}</p>
+      ${dateBox(d1, 3.6)}
+      ${sched(d1.events, 5, 0.5)}
     </div>`,
+    fx: ROSE,
   })
 
-  // day 1 — engagement at dusk
-  s.push({
-    key: 'day1',
-    label: `${d1.long} · ${d1.title.en}`,
-    sky: d1.sky || 'dusk',
-    land: 'high',
-    ms: 9500,
-    html: `<div class="txt" style="--top:19.5cqh">${dayTitle(d1, 0.2)}${dateBar(d1, 0.6)}${schedule(d1, { start: 1.4, step: 0.6 })}</div>`,
-  })
-
-  // day 2 — the whole day, dawn to night; each function lights up in turn as the sky changes
-  const cueStart = 1100 // the first row appears at 1.1 s; each next row 1.7 s later
-  const cueStep = 1700
-  s.push({
-    key: 'day2',
-    label: `${d2.long} · ${d2.title.en}`,
-    sky: d2.events[0].sky || 'dawn',
-    land: 'low',
-    ms: cueStart + cueStep * d2.events.length + 1500,
-    html: `<div class="txt" style="--top:19cqh">${dayTitle(d2, 0.2)}${dateBar(d2, 0.5)}${schedule(d2, { start: 1.1, step: cueStep / 1000, tight: true })}</div>`,
-    cues: d2.events.map((ev, i) => ({ at: cueStart + cueStep * i + 400, sky: ev.sky, row: i })),
-  })
-
-  // day 3 — the wedding, by the sacred fire at noon
-  s.push({
-    key: 'day3',
-    label: `${d3.long} · ${d3.title.en}`,
-    sky: d3.sky || 'noon',
-    land: 'high',
-    ms: 9500,
-    fx: PETALS,
-    html: `<div class="txt" style="--top:19.5cqh">${dayTitle(d3, 0.2)}${dateBar(d3, 0.6)}${schedule(d3, { start: 1.4, step: 0.6 })}</div>`,
-  })
-
-  // the venue — one place for every function
-  const v = F.venue
+  // 5. the drive to the venue
   s.push({
     key: 'venue',
     label: 'The venue',
-    sky: 'golden',
-    land: 'mid',
-    html: `<div class="txt" style="--top:21cqh">
-      <svg class="pin rv" viewBox="0 0 24 24" aria-hidden="true" style="--d:.2s"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-      <p class="eyebrow rv" style="--d:.5s">${e(v.en)}</p>
-      <p class="eyebrow eyebrow--gu gu rv" lang="gu" style="--d:.7s">${e(v.gu)}</p>
-      ${orn(0.9)}
-      <p class="venue rv" style="--d:1.2s">${e(v.name)}</p>
-      <div class="chips rv" style="--d:1.7s">${F.days.map((d) => `<span>${d.dayNumber} ${e(d.monthName.slice(0, 3))}</span>`).join('')}</div>
-      <a class="btn rv" style="--d:2.1s" href="${e(v.mapUrl)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Open in Google Maps</a>
+    ms: 9500,
+    art: Scenes.venue(),
+    text: `<div class="txt" style="--top:13cqh">
+      ${rv('from', 'Venue', 0.8)}
+      ${rv('venue-name', e(v.name), 1.2)}
+      ${rv('venue-sub', e(v.en), 2)}
+      ${guRv(v.gu, 'venue-gu', 2.2)}
+      ${rv('script tag-script', 'A beautiful beginning to our forever tale', 3)}
+      <a class="btn rv" style="--d:3.8s" href="${e(v.mapUrl)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Open in Google Maps</a>
     </div>`,
   })
 
-  // the finale — countdown, RSVP and the hosts
+  // 6. Mandap & Mamera — 1 February morning
+  s.push({
+    key: 'mandap',
+    label: `${d2.long} · Mandap & Mamera`,
+    ms: 10000,
+    art: Scenes.mandap(),
+    text: `<div class="txt" style="--top:15cqh">
+      ${title('Mandap & Mamera', `${mandap.gu} · ${mamera.gu}`, 1.2)}
+      <p class="tag">${typed('Blessings, rituals & togetherness', 2.2, 0.04)}</p>
+      ${dateBox(d2, 3.6)}
+      ${sched([mandap, mamera, lunch2], 5, 0.5)}
+    </div>`,
+    fx: ['#ffb52e', '#f58a12', '#fff6ea', '#e8579a'],
+  })
+
+  // 7. Haldi — 1 February afternoon
+  s.push({
+    key: 'haldi',
+    label: `${d2.long} · Haldi`,
+    ms: 8500,
+    art: Scenes.haldi(),
+    text: `<div class="txt" style="--top:12cqh">
+      ${title('Haldi', haldi.gu, 0.8)}
+      <p class="tag">${typed('Sunshine, turmeric & laughter', 1.6, 0.04)}</p>
+      ${dateBox(d2, 2.8)}
+      ${sched([haldi], 4.4, 0.5)}
+    </div>`,
+    fx: YELLOW,
+  })
+
+  // 8. Sangeet — 1 February evening
+  s.push({
+    key: 'sangeet',
+    label: `${d2.long} · Sangeet`,
+    ms: 10500,
+    art: `<div class="zoom">${Scenes.sangeet()}</div><div class="ballwipe" aria-hidden="true"></div>`,
+    text: `<div class="txt" style="--top:4.5cqh">
+      ${title('Sangeet', sangeet.gu, 2.4)}
+      <p class="tag">${typed('A night of music, dance & joy', 3.2, 0.04)}</p>
+      ${dateBox(d2, 4.2)}
+      ${sched([sangeet, dinner2], 5.6, 0.5)}
+    </div>`,
+  })
+
+  // 9. Wedding — 2 February
+  s.push({
+    key: 'wedding',
+    label: `${d3.long} · Wedding`,
+    ms: 10500,
+    art: weddingSet(false),
+    text: `<div class="txt" style="--top:17cqh">
+      ${title('Wedding', d3.title.gu, 2.4)}
+      <p class="tag">${typed('Seven vows, one forever', 3.2, 0.045)}</p>
+      ${dateBox(d3, 4.2)}
+      ${sched(d3.events, 5.6, 0.5)}
+    </div>`,
+    fx: PETALS,
+  })
+
+  // 10. the finale — countdown, RSVP and the hosts (same set, settled)
   s.push({
     key: 'finale',
     label: 'See you there',
-    sky: 'dusk',
-    land: 'low',
     ms: 0, // stays until the guest moves on
-    fx: PETALS,
-    html: `<div class="txt" style="--top:19.5cqh">
-      <p class="script closing rv" style="--d:.2s">${e(F.closing.en)}</p>
-      ${guLine(F.closing.gu, 'line-gu', 0.5)}
+    art: weddingSet(true),
+    text: `<div class="txt" style="--top:10.5cqh">
+      ${rv('script closing', e(F.closing.en), 0.2)}
+      ${guRv(F.closing.gu, 'line-gu', 0.5)}
       <div class="cd rv" style="--d:.9s" aria-label="Time to the first celebration">
-        <div><b data-c="days">00</b><span>Days</span><small lang="gu">દિવસ</small></div>
-        <div><b data-c="hours">00</b><span>Hours</span><small lang="gu">કલાક</small></div>
-        <div><b data-c="minutes">00</b><span>Min</span><small lang="gu">મિનિટ</small></div>
-        <div><b data-c="seconds">00</b><span>Sec</span><small lang="gu">સેકન્ડ</small></div>
+        <div><b data-c="days">00</b><span>Days</span><small class="gu" lang="gu">દિવસ</small></div>
+        <div><b data-c="hours">00</b><span>Hours</span><small class="gu" lang="gu">કલાક</small></div>
+        <div><b data-c="minutes">00</b><span>Min</span><small class="gu" lang="gu">મિનિટ</small></div>
+        <div><b data-c="seconds">00</b><span>Sec</span><small class="gu" lang="gu">સેકન્ડ</small></div>
       </div>
-      ${orn(1.2)}
-      <p class="eyebrow rv" style="--d:1.4s">RSVP</p>
-      <p class="eyebrow eyebrow--gu gu rv" lang="gu" style="--d:1.5s">સંપર્ક</p>
-      <p class="phone rv" style="--d:1.7s">${e(F.phoneShown)}</p>
-      <div class="btns rv" style="--d:2s">
+      ${rv('rsvp-l', 'RSVP', 1.3)}
+      ${rv('phone', e(F.phoneShown), 1.5)}
+      <div class="btns rv" style="--d:1.8s">
         <a class="btn" href="${e(F.telHref)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</a>
         <a class="btn" href="${e(F.waHref)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/></svg>WhatsApp</a>
+        <a class="btn" href="${e(v.mapUrl)}" target="_blank" rel="noopener" aria-label="Open ${e(v.name)} in Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Maps</a>
       </div>
-      <p class="hosts rv" style="--d:2.4s">${e(F.hosts.en)}</p>
-      ${guLine(F.hosts.gu, 'parents-gu', 2.5)}
+      ${rv('hosts', e(F.hosts.en), 2.5)}
+      ${guRv(F.hosts.gu, 'hosts-gu', 2.6)}
     </div>`,
+    fx: PETALS,
   })
 
   return s
@@ -188,22 +263,16 @@ function buildScenes() {
 /* ---------------------------------------------------------------- player */
 function init() {
   const stage = $('#stage')
-  const land = Art.land()
-  $('#art').innerHTML = land.back
-  $('#garden').innerHTML = land.garden
-  $('#front').innerHTML = land.front
-  const frame = Art.frame()
-  $('#frame').innerHTML = frame.arch
-  $('#lights').innerHTML = frame.lights
-  $('#glow').innerHTML = Art.glow()
+  $('#defs').innerHTML = Scenes.defs()
 
-  const list = buildScenes().map((sc) => ({ ...sc, ms: sc.ms ?? SCENE_MS })) // ms: 0 = stay on this scene
+  const list = buildScenes()
   $('#film').innerHTML = list
-    .map((sc, i) => `<section class="scene scene--${sc.key}" data-i="${i}" aria-label="${e(sc.label)}" aria-hidden="true">${sc.html}</section>`)
+    .map((sc, i) => `<section class="scene sc-${sc.key}" data-i="${i}" aria-label="${e(sc.label)}" aria-hidden="true"><div class="bg"></div>${sc.art}${sc.ghost || ''}${sc.text}</section>`)
     .join('')
   $('#bars').innerHTML = list.map(() => '<span><i></i></span>').join('')
 
   const scenes = $$('.scene')
+  scenes[0].classList.add('is-poster') // the first frame sits behind the cover until the invitation is opened
   const fills = $$('#bars i')
   const label = $('#label')
   const pauseBtn = $('#pause-btn')
@@ -214,21 +283,17 @@ function init() {
   let paused = false
   let raf = 0
   let started = false
-  let cueAt = 0
 
   // the poster
   const byMonth = []
   for (const d of F.days) {
     const last = byMonth[byMonth.length - 1]
-    if (last && last.month === d.monthName) last.days.push(d.dayLabel)
-    else byMonth.push({ month: d.monthName, gu: d.monthGu, days: [d.dayLabel] })
+    if (last && last.month === d.monthName) last.days.push(d.dayNumber)
+    else byMonth.push({ month: d.monthName, days: [d.dayNumber] })
   }
   $('#cover-bless').textContent = F.blessing.gu
   $('#cover-names').innerHTML = `${e(F.bride.name)} <em>&amp;</em> ${e(F.groom.name)}`
-  $('#cover-dates').innerHTML = byMonth
-    .map((m) => `<div class="col"><b>${m.days.join(' · ')}</b><span>${e(m.month)}</span><small lang="gu">${e(m.gu)}</small></div>`)
-    .join('')
-  $('#cover-year').textContent = String(F.year)
+  $('#cover-dates').textContent = `${byMonth.map((m) => `${m.days.join(' · ')} ${m.month}`).join(' · ')} ${F.year}`
   $('#cover-script').textContent = 'Together with our families, we invite you to celebrate'
 
   function paintBars() {
@@ -239,21 +304,9 @@ function init() {
     })
   }
 
-  function runCues() {
-    const cues = list[index].cues
-    if (!cues) return
-    while (cueAt < cues.length && elapsed >= cues[cueAt].at) {
-      const c = cues[cueAt++]
-      stage.dataset.sky = c.sky
-      const rows = $$('.sched li', scenes[index])
-      rows.forEach((li, i) => li.classList.toggle('is-now', i === c.row))
-    }
-  }
-
   function tick(t) {
     if (!paused) elapsed = t - t0
     paintBars()
-    runCues()
     const ms = list[index].ms
     if (ms && elapsed >= ms) return go(index + 1)
     raf = requestAnimationFrame(tick)
@@ -263,7 +316,11 @@ function init() {
     n = Math.max(0, Math.min(scenes.length - 1, n))
     cancelAnimationFrame(raf)
     const prev = scenes[index]
-    scenes.forEach((s) => s.classList.remove('is-prev'))
+    // is-on = playing or just finished (keeps its last frame under the next scene while that fades in)
+    scenes.forEach((s) => {
+      s.classList.remove('is-prev', 'is-poster')
+      if (s !== prev) s.classList.remove('is-on', 'is-active')
+    })
     if (prev && prev !== scenes[n]) {
       prev.classList.remove('is-active')
       prev.classList.add('is-prev')
@@ -271,17 +328,14 @@ function init() {
     }
     index = n
     const el = scenes[n]
-    $$('.sched li', el).forEach((li) => li.classList.remove('is-now'))
-    el.classList.remove('is-active')
+    el.classList.remove('is-active', 'is-on')
     void el.offsetWidth
-    el.classList.add('is-active')
+    el.classList.add('is-active', 'is-on')
     el.setAttribute('aria-hidden', 'false')
     label.textContent = list[n].label
-    stage.dataset.land = list[n].land
-    stage.dataset.sky = list[n].sky
+    stage.dataset.scene = list[n].key
     stage.classList.toggle('is-last', n === scenes.length - 1)
     $('#fx').innerHTML = list[n].fx ? petals(list[n].fx) : ''
-    cueAt = 0
     elapsed = 0
     t0 = performance.now()
     setPaused(false)

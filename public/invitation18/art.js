@@ -206,7 +206,7 @@ const Art = (() => {
     const svg = (cls, inner) => `<svg class="${cls}" viewBox="-40 0 440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${inner}</svg>`
     // back: hills + palace (the lit windows go on top); garden: trees and lawn in front of the palace; front: terrace, fire, couple, urns
     return {
-      back: svg('art', `${defs()}<g class="land land--far">${hills}${palace()}</g>`),
+      back: svg('art', `<g class="land land--far">${hills}${palace()}</g>`),
       garden: svg('art', `<g class="land land--far">${garden}</g>`),
       front: svg('art', `<g class="land land--mid">${terrace}${couple}${fire}</g><g class="land land--near">${near}</g>`),
     }
@@ -449,5 +449,5 @@ const Art = (() => {
     return `<svg class="glow" viewBox="-40 0 440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="land land--far"><g fill="#ffe29a" class="glow__win">${windows()}</g></g></svg>`
   }
 
-  return { land, frame, glow }
+  return { land, frame, glow, defs, rng, f, lotusUse, lotusUrn, whiteBowl, leafFan, tree, chandelier, vine, groom, bride, palace, windows, bez }
 })()
