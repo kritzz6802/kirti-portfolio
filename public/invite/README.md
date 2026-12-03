@@ -5,7 +5,7 @@ crossfades to the finished card. Clicking a card opens that invitation.
 
 | # | Design | Format | Route |
 | --- | --- | --- | --- |
-| 01 | The Palace Garden | Gujarati + English film, a scene per function with the couple in it: swing, ink-blot Ganesha, engagement, drive, mandap, haldi, sangeet, wedding | `/invitation18/` |
+| 01 | The Palace Garden | Gujarati + English film, a picture of the couple in their own outfits and a different pose for every function: swing, ink-blot Ganesha, engagement, drive, mandap, haldi, sangeet, wedding | `/invitation18/` |
 | 02 | The Pop-up Words | 3D pop-up card of text panels | `/invitation17/` |
 | 03 | The Wedding Book | 3D book you read page by page | `/invitation16/` |
 | 04 | The Pop-up Card | 3D paper pop-up card | `/invitation14/` |

@@ -9,7 +9,7 @@ const INVITATIONS = [
     route: '../invitation18/',
     name: 'The Palace Garden',
     tag: 'Gujarati + English',
-    text: 'A traditional Hindu wedding film in Gujarati and English, scene by scene like a palace-garden video invitation — the couple on a floral swing, an ink-blot Ganesha, then a new illustrated scene with the bride and groom for every function: engagement, mandap, haldi, sangeet and the wedding by the sacred fire.',
+    text: 'A traditional Hindu wedding film in Gujarati and English, scene by scene like a palace-garden video invitation — the couple on a floral swing, an ink-blot Ganesha, then a new picture of the bride and groom in their own outfits and a different pose for every function: engagement, mandap, haldi, sangeet and the wedding by the sacred fire.',
     colours: ['#f2b8bb', '#7a1228', '#d9a940'],
   },
   {

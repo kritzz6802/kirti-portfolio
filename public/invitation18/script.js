@@ -6,8 +6,9 @@
      -> Engagement -> the drive to the venue -> Mandap & Mamera -> Haldi
      -> Sangeet -> Wedding -> RSVP
 
-   Wording comes from core.js (invitationData); the illustrations from art.js,
-   people.js and scenes-art.js. Each scene plays on its own timer; the words are
+   Wording comes from core.js (invitationData); the couple's pictures are
+   assets/scenes/*.jpg, the drawn scenes (Ganesha garden, venue drive, fireworks)
+   come from art.js, people.js and scenes-art.js. Each scene plays on its own timer; the words are
    timed with CSS delays (--d) so they land together with the art.
    ========================================================================== */
 
@@ -61,6 +62,13 @@ const PETALS = ['#e8579a', '#f2c14e', '#fff6ea', '#c9192f']
 const YELLOW = ['#f6b800', '#ffd34a', '#ff9f1c', '#fff2b0']
 const ROSE = ['#f4a3bb', '#fde1e8', '#f08aa8', '#fff6ea']
 
+/* ---------------------------------------------------------------- the couple's pictures
+   One picture per function in assets/scenes/<key>.jpg: Kirti and Dharmil in that day's outfits and
+   setting, with calm sky above for the words. It drifts slowly towards the couple (see .photo in
+   styles.css) under a soft veil that keeps the words readable. */
+const photo = (key, veil = key) =>
+  `<div class="photo photo--${key}"><img src="assets/scenes/${key}.jpg" alt="" width="768" height="1360" decoding="async" draggable="false" /></div><div class="veil veil--${veil}" aria-hidden="true"></div>`
+
 /* ---------------------------------------------------------------- the ink blot that turns into Ganesha */
 function ink() {
   const drops = Array.from({ length: 26 }, () => {
@@ -74,16 +82,10 @@ function ink() {
   </svg>`
 }
 
-/* ---------------------------------------------------------------- the wedding set (palace, fire, arch) — used twice */
+/* ---------------------------------------------------------------- the wedding picture — used twice
+   (the Wedding scene arrives with a burst of light and fireworks; the finale is the same picture, settled) */
 function weddingSet(settled) {
-  const w = Scenes.wedding()
-  return `
-    <div class="${settled ? '' : 'rise '}set">${w.back}${w.garden}${w.front}</div>
-    ${w.fireworks}
-    <div class="set set--arch">${w.arch}</div>
-    <div class="set set--lit">${w.lights}</div>
-    <div class="set set--lit">${w.glow}</div>
-    ${settled ? '' : '<div class="flash" aria-hidden="true"></div>'}`
+  return `${photo('wedding', settled ? 'finale' : 'wedding')}${settled ? '' : `${Scenes.wedding().fireworks}<div class="flash" aria-hidden="true"></div>`}`
 }
 
 /* ---------------------------------------------------------------- the scenes */
@@ -93,12 +95,12 @@ function buildScenes() {
   const v = F.venue
   const s = []
 
-  // 1. the opening swing; the garden rises under it as the arch fades (like the reel)
+  // 1. the opening: the couple on a flower swing (the poster behind the cover, then a slow move towards them)
   s.push({
     key: 'prologue',
     label: 'Kirti & Dharmil',
-    ms: 5600,
-    art: Scenes.garden() + Scenes.swing(),
+    ms: 5200,
+    art: photo('prologue'),
     text: '',
   })
 
@@ -121,7 +123,7 @@ function buildScenes() {
     key: 'names',
     label: 'The invitation',
     ms: 11000,
-    art: `${Scenes.garden()}<svg class="art dance" viewBox="-40 0 440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(176 652) scale(1.34)">${People.dancers()}</g></svg>`,
+    art: photo('names'),
     ghost: `<div class="txt txt--ghost" style="--top:11cqh">${ganesha('ganesha ganesha--done')}<p class="bless gu" lang="gu">${e(F.blessing.gu)}</p><p class="bless-en">${e(F.blessing.en.toUpperCase())}</p></div>`,
     text: `<div class="txt txt--names" style="--top:10cqh">
       ${rv('intro', e(F.blessing.enLine) + ', we invite you to witness the magical moment when', 0.9)}
@@ -144,7 +146,7 @@ function buildScenes() {
     key: 'engage',
     label: `${d1.long} · Engagement`,
     ms: 9500,
-    art: Scenes.engagement(),
+    art: photo('engage'),
     text: `<div class="txt" style="--top:10cqh">
       ${title('Engagement', d1.title.gu, 1.4)}
       <p class="tag">${typed('A promise for a lifetime', 2.4)}</p>
@@ -175,8 +177,8 @@ function buildScenes() {
     key: 'mandap',
     label: `${d2.long} · Mandap & Mamera`,
     ms: 10000,
-    art: Scenes.mandap(),
-    text: `<div class="txt" style="--top:15cqh">
+    art: photo('mandap'),
+    text: `<div class="txt" style="--top:13cqh">
       ${title('Mandap & Mamera', `${mandap.gu} · ${mamera.gu}`, 1.2)}
       <p class="tag">${typed('Blessings, rituals & togetherness', 2.2, 0.04)}</p>
       ${dateBox(d2, 3.6)}
@@ -190,7 +192,7 @@ function buildScenes() {
     key: 'haldi',
     label: `${d2.long} · Haldi`,
     ms: 8500,
-    art: Scenes.haldi(),
+    art: photo('haldi'),
     text: `<div class="txt" style="--top:12cqh">
       ${title('Haldi', haldi.gu, 0.8)}
       <p class="tag">${typed('Sunshine, turmeric & laughter', 1.6, 0.04)}</p>
@@ -205,7 +207,7 @@ function buildScenes() {
     key: 'sangeet',
     label: `${d2.long} · Sangeet`,
     ms: 10500,
-    art: `<div class="zoom">${Scenes.sangeet()}</div><div class="ballwipe" aria-hidden="true"></div>`,
+    art: `<div class="zoom">${photo('sangeet')}</div><div class="ballwipe" aria-hidden="true"></div>`,
     text: `<div class="txt" style="--top:4.5cqh">
       ${title('Sangeet', sangeet.gu, 2.4)}
       <p class="tag">${typed('A night of music, dance & joy', 3.2, 0.04)}</p>
@@ -220,7 +222,7 @@ function buildScenes() {
     label: `${d3.long} · Wedding`,
     ms: 10500,
     art: weddingSet(false),
-    text: `<div class="txt" style="--top:17cqh">
+    text: `<div class="txt" style="--top:14cqh">
       ${title('Wedding', d3.title.gu, 2.4)}
       <p class="tag">${typed('Seven vows, one forever', 3.2, 0.045)}</p>
       ${dateBox(d3, 4.2)}

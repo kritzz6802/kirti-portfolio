@@ -201,6 +201,56 @@ a {
   height: 100%;
 }
 
+/* ---------------------------------------------------------------- the couple's pictures (assets/scenes/*.jpg)
+   Each function is one 9:16 picture of Kirti and Dharmil: the couple sit in the lower half and the sky is left
+   free above them for the words. The picture drifts slowly in towards the couple, and a veil keeps the words
+   readable on top of it. */
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 82%;
+  transform-origin: 50% 80%;
+  user-select: none;
+}
+
+.scene.is-on .photo img {
+  animation: photozoom 16s ease-out both;
+}
+
+@keyframes photozoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 250, 244, 0.5) 0%, rgba(255, 250, 244, 0.3) 36%, rgba(255, 250, 244, 0) 60%);
+}
+
+.veil--sangeet {
+  background: linear-gradient(180deg, rgba(5, 6, 28, 0.55) 0%, rgba(5, 6, 28, 0.3) 40%, rgba(5, 6, 28, 0) 62%);
+}
+
+/* the finale carries the most words (countdown, RSVP, hosts), so its veil reaches further down */
+.veil--finale {
+  background: linear-gradient(180deg, rgba(255, 246, 236, 0.86) 0%, rgba(255, 246, 236, 0.78) 50%, rgba(255, 246, 236, 0.4) 72%, rgba(255, 246, 236, 0) 90%);
+}
+
 /* colours per scene */
 .sc-prologue .bg,
 .sc-garden .bg,
@@ -316,13 +366,13 @@ a {
   z-index: 4;
   pointer-events: none;
   mix-blend-mode: multiply;
-  opacity: 0.4;
+  opacity: 0.14;
   background-size: 200px 200px;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .34  0 0 0 .55 -.12'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
 }
 
 .stage[data-scene='sangeet'] .paper {
-  opacity: 0.12;
+  opacity: 0.05;
 }
 
 /* ---------------------------------------------------------------- words */
@@ -592,6 +642,16 @@ a {
   border-radius: calc(2.4 * var(--u));
   text-align: left;
   background: var(--card);
+  /* frosted, so the times stay readable over the pictures */
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.sc-engage,
+.sc-mandap,
+.sc-haldi,
+.sc-wedding {
+  --card: rgba(255, 250, 244, 0.6);
 }
 
 .sched time {
@@ -1130,7 +1190,7 @@ a {
 .sc-sangeet .zoom {
   position: absolute;
   inset: 0;
-  transform-origin: 17% 64%;
+  transform-origin: 45% 78%;
 }
 
 .scene.sc-sangeet.is-on .zoom {
@@ -1563,7 +1623,7 @@ a {
 
 .cover__text {
   position: absolute;
-  top: 55cqh;
+  top: 11cqh;
   left: 0;
   right: 0;
   display: flex;
@@ -1584,7 +1644,7 @@ a {
 .cover__names {
   margin-top: calc(1 * var(--u));
   font-family: var(--script);
-  font-size: calc(14.6 * var(--u));
+  font-size: calc(11.6 * var(--u));
   white-space: nowrap;
   font-weight: 400;
   line-height: 1.05;
