@@ -6,6 +6,13 @@
 
 const INVITATIONS = [
   {
+    route: '../invitation18/',
+    name: 'The Palace Garden',
+    tag: 'Gujarati + English',
+    text: 'A traditional Hindu wedding film in Gujarati and English — a carved sandstone arch, chandelier and fairy lights over a palace garden, the couple by the sacred fire. Three days of celebrations play out as the sky turns from dawn to night.',
+    colours: ['#f2b8bb', '#7a1228', '#d9a940'],
+  },
+  {
     route: '../invitation17/',
     name: 'The Pop-up Words',
     tag: '3D pop-up',
