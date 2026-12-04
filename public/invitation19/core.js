@@ -8,7 +8,11 @@
 const invitationData = {
   bride: { name: 'Kirti', surname: 'Koyani' },
   groom: { name: 'Dharmil', surname: 'Jarsaniya' },
-  hosts: 'Koyani & Jarsaniya Families',
+
+  // The name of the invitation (shown highlighted in scene 6) and the two sets of parents, mother first, as written on the wedding card
+  title: 'Engagement Invitation',
+  brideParents: 'Mrs. Dimpalben & Kishorbhai Koyani',
+  groomParents: 'Mrs. Naynaben & Manojbhai Jarsaniya',
 
   // The Ganesh shloka (Vakratunda Mahakaya) that opens the film, as two lines
   shloka: {

@@ -116,15 +116,21 @@ function buildScenes() {
   s.push({
     key: 'arch',
     label: 'You are cordially invited',
-    ms: 6500,
+    ms: 8500,
     enter: 'slide',
     art: `${clip('arch')}<div class="veil veil--arch" aria-hidden="true"></div>`,
     text: `<div class="txt txt--arch">
-        ${rv('eyebrow eyebrow--sm', 'You are cordially invited to the<br>engagement ceremony of', 1.1)}
-        ${Art.orn('orn--arch rv" style="--d:1.8s')}
-        <h2 class="nm3" aria-label="${e(F.bride.name)} and ${e(F.groom.name)}">${bl('', e(F.bride.name), 2.2)}${bl('amp', '&amp;', 2.9)}${bl('', e(F.groom.name), 3.3)}</h2>
+        ${rv('plate', `<i aria-hidden="true"></i><span>${e(F.title)}</span><i aria-hidden="true"></i>`, 0.5, 'h1')}
+        ${rv('eyebrow eyebrow--sm', 'You are cordially invited to the<br>engagement ceremony of', 1.3)}
+        <h2 class="nm3" aria-label="${e(F.bride.name)} and ${e(F.groom.name)}">${bl('', e(F.bride.name), 2.3)}${bl('amp', '&amp;', 3.0)}${bl('', e(F.groom.name), 3.4)}</h2>
         ${Art.orn('orn--arch2 rv" style="--d:4.3s', true)}
-        ${rv('host', e(F.hosts), 4.9)}
+        <div class="fam">
+          ${rv('fam__lead', 'With the blessings of', 4.7)}
+          <div class="fam__cols">
+            ${rv('fam__col', `<b>${e(F.bride.surname)} Family</b><span>${e(F.brideParents)}</span>`, 5.2, 'div')}
+            ${rv('fam__col', `<b>${e(F.groom.surname)} Family</b><span>${e(F.groomParents)}</span>`, 5.7, 'div')}
+          </div>
+        </div>
       </div>`,
   })
 

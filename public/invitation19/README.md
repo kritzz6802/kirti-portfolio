@@ -37,7 +37,7 @@ advance but the movement inside them stops.
 | 3 | Engagement moment | *ENGAGEMENT MOMENT* — "Finally / Wait is / Over" blur in word by word; the couple walk hand in hand through flowers and lanterns (a gently moving clip); petals and butterflies | dissolve |
 | 4 | Getting engaged | Clasped hands (bangles, mehndi) at sunset, the curtain and leaves drifting (clip); KD monogram; **Kirti and Dharmil ARE GETTING Engaged** | slow dissolve; iris-close out |
 | 5 | Save the Date | A gold ring draws itself; "Save the Date" inside it; **Sunday 31st January 2027** under the ring; orchid wreaths and lanterns | under the iris |
-| 6 | The invitation | *You are cordially invited to the engagement ceremony of* **Kirti & Dharmil**, Koyani & Jarsaniya Families, the couple standing hand in hand on the palace terrace, smiling at each other (clip) | slides in from the right |
+| 6 | The invitation | The name of the invitation, **ENGAGEMENT INVITATION**, on a gold plate; *You are cordially invited to the engagement ceremony of* **Kirti & Dharmil**; *With the blessings of* the **Koyani Family** (Mrs. Dimpalben & Kishorbhai Koyani) and the **Jarsaniya Family** (Mrs. Naynaben & Manojbhai Jarsaniya); the couple standing hand in hand on the palace terrace, smiling at each other (clip). Stays about 8.5 s | slides in from the right |
 | 7 | The card | KD monogram, **Sunday 31st January 2027**, **6:00 P.M. onwards**, **Jagani Patel Samaj**, *Dinner at 7:00 P.M.* — while the bride twirls under the groom's raised hand (clip, loops). After about 7 s, **Venue map**, **RSVP** (call) and **WhatsApp** buttons appear | dissolve |
 
 Maple leaves fall over most scenes, petals over scenes 3 and 5, and light dust twinkles throughout.
@@ -48,7 +48,8 @@ Everything on the card comes from `invitationData` at the top of `core.js`:
 
 - `date` and `events` — the first event's time is the "onwards" time; an event named *Dinner* adds the small dinner line.
 - `venue.name` (shown on two lines, split before the last word) and `venue.mapUrl` (the **Venue map** button).
-- `rsvp` — the **RSVP** and **WhatsApp** buttons; `hosts` — the line under the names in scene 6; `shloka` — the two lines in scene 2.
+- `rsvp` — the **RSVP** and **WhatsApp** buttons; `title`, `brideParents` and `groomParents` — the gold plate and the two family
+  blocks in scene 6 (a family is headed by the `surname` of `bride` / `groom`); `shloka` — the two lines in scene 2.
 - `music.src` — swap in your own audio file.
 
 Scene timings are the `ms` values in `script.js` (time until the next scene starts); word delays are the numbers passed to
