@@ -6,6 +6,13 @@
 
 const INVITATIONS = [
   {
+    route: '../invitation19/',
+    name: 'The Autumn Engagement',
+    tag: 'Engagement film',
+    text: 'An animated engagement invitation in peach, maple and gold, beat by beat like a digital-invitation reel — a wax-sealed silk curtain slides away, Ganesha appears in a ring of maple leaves, then “Finally, the wait is over”, clasped hands, a golden “Save the Date”, the formal invitation under a palace arch, and the date, time and venue card while the couple twirl.',
+    colours: ['#f4b6a0', '#b3401f', '#d9a940'],
+  },
+  {
     route: '../invitation18/',
     name: 'The Palace Garden',
     tag: 'Gujarati + English',

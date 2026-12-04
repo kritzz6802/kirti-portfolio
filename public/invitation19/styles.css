@@ -1,0 +1,1350 @@
+/* =============================================================================
+   Engagement invitation — an illustrated 9:16 film in peach, maple and gold.
+   Sizes are in container units of the 9:16 stage: calc(1 * var(--u)) is 1% of its width.
+   ========================================================================== */
+
+:root {
+  --caps: 'Cinzel', 'Cormorant Garamond', 'Times New Roman', serif;
+  --disp: 'Playfair Display', 'Times New Roman', serif;
+  --script: 'Great Vibes', 'Brush Script MT', cursive;
+  --script2: 'Allura', 'Great Vibes', 'Brush Script MT', cursive;
+  --deva: 'Noto Serif Devanagari', 'Mangal', 'Nirmala UI', serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pop: cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  --rust: #b3401f;
+  --navy: #18244d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: var(--caps);
+  background:
+    radial-gradient(60% 50% at 20% 10%, rgba(244, 170, 140, 0.5), transparent 70%),
+    radial-gradient(50% 50% at 85% 90%, rgba(214, 160, 90, 0.35), transparent 70%),
+    #3b1a14;
+  -webkit-font-smoothing: antialiased;
+}
+
+p,
+h1,
+h2,
+ol {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---------------------------------------------------------------- the stage */
+.stage {
+  /* one unit for every size: 1% of the width, but never more than a phone-shaped screen would give */
+  --u: min(1cqw, 0.4626cqh);
+  position: relative;
+  height: min(calc(100dvh - 48px), 1920px);
+  aspect-ratio: 9 / 16;
+  border-radius: 28px;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  background: #f8dfcc;
+  box-shadow:
+    0 0 0 1px rgba(226, 170, 120, 0.45),
+    0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 600px) {
+  body {
+    background: #f8dfcc;
+  }
+
+  .stage {
+    width: 100vw;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------- scenes */
+.film {
+  position: absolute;
+  inset: 0;
+}
+
+.scene {
+  --ink: #6a3f38;
+  --halo: 0 0 calc(1.6 * var(--u)) rgba(255, 246, 238, 0.85), 0 0 calc(0.4 * var(--u)) rgba(255, 246, 238, 0.7);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  color: var(--ink);
+  background: #f9e4d2;
+}
+
+.scene.is-poster,
+.scene.is-on,
+.scene.is-out {
+  visibility: visible;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 50% 62%;
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* every picture slowly settles in, like a camera easing back */
+.scene.is-on .photo:not(.photo--still) {
+  animation: settle 16s ease-out both;
+}
+
+.photo--hands {
+  --k0: 1.13;
+  transform-origin: 50% 20%;
+}
+
+.photo--arch {
+  --k0: 1.09;
+  transform-origin: 50% 70%;
+}
+
+.photo--twirl {
+  transform-origin: 20% 80%;
+}
+
+@keyframes settle {
+  from {
+    transform: scale(var(--k0, 1.07));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.veil--walk {
+  background: linear-gradient(180deg, rgba(255, 247, 238, 0.88) 0%, rgba(255, 247, 238, 0.5) 24%, rgba(255, 247, 238, 0) 42%);
+}
+
+.veil--hands {
+  background: radial-gradient(54% 24% at 50% 50%, rgba(255, 240, 228, 0.62), rgba(255, 240, 228, 0) 100%);
+}
+
+.veil--date {
+  background: radial-gradient(44% 22% at 50% 31%, rgba(255, 247, 240, 0.6), rgba(255, 247, 240, 0) 100%);
+}
+
+.veil--arch {
+  background: linear-gradient(180deg, rgba(255, 238, 226, 0.6), rgba(255, 238, 226, 0) 44%);
+}
+
+.veil--final {
+  background: radial-gradient(40% 28% at 75% 24%, rgba(255, 244, 234, 0.7), rgba(255, 244, 234, 0) 100%);
+}
+
+/* how scenes arrive and leave */
+.scene[data-enter='fade'].is-on {
+  animation: sfade 1.25s ease both;
+}
+
+.scene[data-enter='slide'].is-on {
+  animation: sslide 1s cubic-bezier(0.55, 0, 0.2, 1) both;
+  box-shadow: calc(-3 * var(--u)) 0 calc(8 * var(--u)) rgba(110, 50, 25, 0.28);
+}
+
+.scene.is-out[data-out='wipe'] {
+  animation: swipe 1.4s cubic-bezier(0.6, 0, 0.35, 1) both;
+  box-shadow: calc(-3 * var(--u)) 0 calc(8 * var(--u)) rgba(110, 50, 25, 0.28);
+}
+
+.scene.is-out[data-out='iris'] {
+  animation: siris 1s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+
+.scene.is-out[data-out='push'] {
+  animation: spush 1s cubic-bezier(0.55, 0, 0.2, 1) both;
+}
+
+.scene.is-out[data-out='fade'] {
+  animation: sout 0.9s ease both;
+}
+
+@keyframes sfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sout {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sslide {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes swipe {
+  to {
+    transform: translateX(104%);
+  }
+}
+
+@keyframes spush {
+  to {
+    transform: translateX(-24%);
+    filter: brightness(0.88);
+  }
+}
+
+@keyframes siris {
+  from {
+    clip-path: circle(112% at 50% 42%);
+  }
+  to {
+    clip-path: circle(0% at 50% 42%);
+  }
+}
+
+/* ---------------------------------------------------------------- the words */
+.rv,
+.bl {
+  opacity: 0;
+}
+
+.scene.is-on .rv {
+  animation: rise 1s var(--ease) var(--d, 0s) both;
+}
+
+.scene.is-on .bl {
+  animation: blurin 1.1s ease var(--d, 0s) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(2.2 * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes blurin {
+  from {
+    opacity: 0;
+    filter: blur(calc(1.4 * var(--u)));
+    transform: translateY(calc(1.2 * var(--u))) scale(1.05);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.txt {
+  position: absolute;
+  top: var(--top, 10cqh);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-shadow: var(--halo);
+}
+
+.eyebrow {
+  font-family: var(--caps);
+  font-weight: 500;
+  font-size: calc(2.9 * var(--u));
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #6b463f;
+}
+
+.eyebrow--sm {
+  font-size: calc(2.45 * var(--u));
+  line-height: 1.7;
+  letter-spacing: 0.15em;
+}
+
+.orn {
+  display: block;
+  width: calc(36 * var(--u));
+  height: calc(3.6 * var(--u));
+  overflow: visible;
+}
+
+.orn__l {
+  fill: none;
+  stroke: #c9972f;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.orn__m {
+  fill: #c9972f;
+  stroke: none;
+}
+
+/* ---- scene 1: the seal */
+.sealwrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(38 * var(--u));
+  margin: calc(-19 * var(--u)) 0 0 calc(-19 * var(--u));
+  animation: sealbreath 3.2s ease-in-out infinite;
+}
+
+.seal {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+@keyframes sealbreath {
+  50% {
+    transform: scale(1.045) rotate(-1.5deg);
+  }
+}
+
+.sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 34%;
+  background: linear-gradient(100deg, rgba(255, 246, 236, 0), rgba(255, 246, 236, 0.5), rgba(255, 246, 236, 0));
+  animation: sheen 4.2s ease-in-out 0.6s infinite;
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(0);
+  }
+  60%,
+  to {
+    transform: translateX(520%);
+  }
+}
+
+/* ---- scene 2: Ganesha, the wreath, the shloka */
+.wreath {
+  position: absolute;
+  left: 50%;
+  top: 28.5cqh;
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+  margin: calc(-42 * var(--u)) 0 0 calc(-42 * var(--u));
+}
+
+.wr {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wr use,
+.wr circle[r='1.5'] {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.scene.is-on .wr use,
+.scene.is-on .wr circle[r='1.5'] {
+  animation: leafpop 0.7s var(--pop) var(--ld) both;
+}
+
+@keyframes leafpop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wr__twig {
+  fill: none;
+  stroke: #7a4a2a;
+  stroke-opacity: 0.55;
+  stroke-width: 0.9;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+}
+
+.scene.is-on .wr__twig {
+  animation: draw 3.4s ease-in-out 1s forwards;
+}
+
+.wr__arc {
+  fill: none;
+  stroke: url(#goldg);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.2 1;
+  stroke-dashoffset: 0.2;
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+  filter: drop-shadow(0 0 3px rgba(255, 214, 110, 0.95));
+}
+
+.wr__arc--soft {
+  stroke-width: 6;
+  stroke-opacity: 0.4;
+  filter: blur(2.4px);
+}
+
+.scene.is-on .wr__arc {
+  animation: arcrun var(--a1, 3s) linear var(--a0, 1s) both;
+}
+
+@keyframes arcrun {
+  from {
+    stroke-dashoffset: 0.2;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ganesha {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56%;
+  margin: -29% 0 0 -28%;
+  overflow: visible;
+}
+
+.ganesha path {
+  fill: none;
+  stroke: #a52f1c;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.scene.is-on .ganesha path {
+  animation: draw 1.1s ease calc(0.9s + var(--k) * 0.12s) forwards;
+}
+
+/* the ears fill in softly once drawn */
+.ganesha path:nth-of-type(5),
+.ganesha path:nth-of-type(6) {
+  fill: rgba(238, 140, 80, 0);
+}
+
+.scene.is-on .ganesha path:nth-of-type(5),
+.scene.is-on .ganesha path:nth-of-type(6) {
+  animation:
+    draw 1.1s ease calc(0.9s + var(--k) * 0.12s) forwards,
+    earfill 1s ease 3.2s forwards;
+}
+
+@keyframes earfill {
+  to {
+    fill: rgba(238, 140, 80, 0.32);
+  }
+}
+
+.ganesha__modak {
+  fill: #ee7a2c;
+  fill-opacity: 0.85;
+  opacity: 0;
+}
+
+.scene.is-on .ganesha__modak {
+  animation: rise 1s var(--ease) 3.4s both;
+}
+
+.shl {
+  position: absolute;
+  top: 58cqh;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(1.8 * var(--u));
+}
+
+.orn--shl {
+  width: calc(46 * var(--u));
+}
+
+.sh {
+  font-family: var(--deva);
+  font-weight: 600;
+  font-size: calc(4.1 * var(--u));
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: #8a2c1c;
+  text-align: center;
+  text-shadow: 0 0 calc(1.2 * var(--u)) rgba(255, 244, 232, 0.85);
+  opacity: 0;
+  clip-path: inset(-10% 100% -10% 0);
+}
+
+.sh b {
+  font-weight: 500;
+  color: #c9972f;
+}
+
+.sh--2 {
+  font-size: calc(4.3 * var(--u));
+}
+
+.scene.is-on .sh {
+  animation: sweep 1.7s ease var(--d, 0s) both;
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 1;
+    clip-path: inset(-10% 100% -10% 0);
+    filter: drop-shadow(0 0 calc(1.6 * var(--u)) rgba(255, 200, 110, 0.95));
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(-10% 0 -10% 0);
+    filter: drop-shadow(0 0 0 rgba(255, 200, 110, 0));
+  }
+}
+
+/* ---- scene 3: Finally, wait is over */
+.frame {
+  position: absolute;
+  inset: calc(3.4 * var(--u));
+  border: 1px solid rgba(190, 140, 100, 0.5);
+  outline: 1px solid rgba(190, 140, 100, 0.28);
+  outline-offset: calc(-1.7 * var(--u));
+  opacity: 0;
+}
+
+.scene.is-on .frame {
+  animation: sfade 1s ease 0.4s both;
+}
+
+.txt--walk {
+  --top: 6.6cqh;
+}
+
+.fw {
+  margin: calc(2 * var(--u)) 0 calc(1.6 * var(--u));
+  font-family: var(--script2);
+  font-weight: 400;
+  font-size: calc(12.6 * var(--u));
+  line-height: 0.98;
+  color: #7a3a37;
+}
+
+.fw span {
+  display: block;
+}
+
+.orn--walk {
+  width: calc(22 * var(--u));
+}
+
+/* ---- scene 4: Kirti and Dharmil are getting engaged */
+.mono {
+  position: absolute;
+  top: 22.5cqh;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 0 calc(1.2 * var(--u)) rgba(255, 244, 234, 0.9));
+}
+
+.mono__svg {
+  width: calc(19 * var(--u));
+  overflow: visible;
+}
+
+.txt--hands {
+  --top: 35cqh;
+}
+
+.nm2 {
+  font-family: var(--script);
+  font-weight: 400;
+  color: #4e2a27;
+  line-height: 1.02;
+  font-size: calc(13.4 * var(--u));
+}
+
+.nm2 span {
+  display: block;
+}
+
+.nm2 .and {
+  font-size: calc(6.4 * var(--u));
+  line-height: 1.1;
+  color: #8c5848;
+}
+
+.txt--hands .eyebrow--sm {
+  margin-top: calc(2.4 * var(--u));
+}
+
+.engaged {
+  margin-top: calc(0.6 * var(--u));
+  font-family: var(--script);
+  font-size: calc(12 * var(--u));
+  line-height: 1.05;
+  color: #b04a46;
+}
+
+.orn--hands {
+  margin-top: calc(1 * var(--u));
+  width: calc(26 * var(--u));
+}
+
+/* ---- scene 5: Save the Date */
+.ringwrap {
+  position: absolute;
+  left: 50%;
+  top: 33cqh;
+  width: calc(74 * var(--u));
+  height: calc(74 * var(--u));
+  margin: calc(-37 * var(--u)) 0 0 calc(-37 * var(--u));
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ring__c {
+  fill: none;
+  stroke: url(#goldg);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-70deg);
+  transform-origin: 100px 100px;
+  filter: drop-shadow(0 0 2px rgba(255, 214, 110, 0.9));
+}
+
+.ring__c--soft {
+  stroke-width: 4.5;
+  stroke-opacity: 0.3;
+  filter: blur(2px);
+}
+
+.scene.is-on .ring__c {
+  animation: draw 2.6s ease-in-out 0.9s forwards;
+}
+
+.std {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--script2);
+  font-size: calc(15.5 * var(--u));
+  line-height: 0.92;
+  color: #8a5b40;
+  text-shadow: var(--halo);
+}
+
+.std span {
+  display: block;
+  position: relative;
+}
+
+.std span:nth-child(1) {
+  left: calc(-4 * var(--u));
+}
+
+.std span:nth-child(2) {
+  left: calc(3 * var(--u));
+  font-size: 0.78em;
+}
+
+.std span:nth-child(3) {
+  left: calc(5 * var(--u));
+}
+
+/* ---- scene 6: You are cordially invited */
+.txt--arch {
+  --top: 6.2cqh;
+}
+
+.txt--arch .eyebrow {
+  color: #6c4a38;
+}
+
+.orn--arch {
+  margin-top: calc(1.4 * var(--u));
+  width: calc(34 * var(--u));
+}
+
+.nm3 {
+  margin-top: calc(1.4 * var(--u));
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: calc(14 * var(--u));
+  line-height: 1.02;
+  color: #8a5d2c;
+}
+
+.nm3 span {
+  display: block;
+}
+
+.nm3 .amp {
+  font-size: calc(6.6 * var(--u));
+  line-height: 1.15;
+  color: #a77a4a;
+}
+
+.orn--arch2 {
+  margin-top: calc(1.2 * var(--u));
+  width: calc(30 * var(--u));
+}
+
+.host {
+  margin-top: calc(1.6 * var(--u));
+  font-size: calc(2.3 * var(--u));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6c4a38;
+}
+
+/* ---- scene 7: the card */
+.photo--twirl .tw {
+  opacity: 0;
+}
+
+.scene.is-on .photo--twirl .tw {
+  animation: twf 5s linear calc(var(--i) * 1s) infinite;
+}
+
+@keyframes twf {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.mono--final {
+  top: 2.2cqh;
+  left: calc(50 * var(--u));
+  right: calc(2 * var(--u));
+}
+
+.mono--final .mono__svg {
+  width: calc(13.5 * var(--u));
+}
+
+.card {
+  position: absolute;
+  top: 10.4cqh;
+  left: calc(50 * var(--u));
+  right: calc(2 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(2.5 * var(--u));
+  text-align: center;
+  color: var(--navy);
+  text-shadow: 0 0 calc(1.2 * var(--u)) rgba(255, 246, 238, 0.9);
+}
+
+.card__row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(1.1 * var(--u));
+}
+
+.ico {
+  display: block;
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ico .fill {
+  fill: var(--navy);
+}
+
+.ico .hole {
+  fill: #f6e3d3;
+  stroke: none;
+}
+
+.big {
+  font-family: var(--disp);
+  font-weight: 600;
+  font-size: calc(3.2 * var(--u));
+  line-height: 1.45;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.orn--card {
+  width: calc(36 * var(--u));
+  margin: calc(-0.4 * var(--u)) 0;
+}
+
+.small {
+  margin-top: calc(-0.8 * var(--u));
+  font-size: calc(2.45 * var(--u));
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+/* closing buttons: appear a few seconds after the card has finished */
+.actions {
+  position: absolute;
+  z-index: 15;
+  left: 50%;
+  bottom: max(calc(15 * var(--u)), calc(env(safe-area-inset-bottom) + calc(13 * var(--u))));
+  display: flex;
+  gap: calc(2 * var(--u));
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.is-last .actions {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 1s ease 7s;
+}
+
+.act {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(1.7 * var(--u)) calc(3.4 * var(--u));
+  border: 1px solid rgba(201, 151, 47, 0.75);
+  border-radius: 999px;
+  font-family: var(--caps);
+  font-size: max(10px, calc(2.6 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--navy);
+  background: rgba(255, 249, 240, 0.92);
+  box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(90, 40, 20, 0.28);
+}
+
+.act:focus-visible,
+.open:focus-visible,
+.ic:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- falling leaves, petals, light dust, butterflies */
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fxl {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.stage[data-scene='garden'] .fxl--leaves,
+.stage[data-scene='hands'] .fxl--leaves,
+.stage[data-scene='arch'] .fxl--leaves,
+.stage[data-scene='final'] .fxl--leaves,
+.stage[data-scene='walk'] .fxl--petals,
+.stage[data-scene='date'] .fxl--petals,
+.stage:not([data-scene='seal']) .fxl--dust {
+  opacity: 1;
+}
+
+.stage[data-scene='date'] .fxl--leaves {
+  opacity: 0.55;
+}
+
+.lf {
+  position: absolute;
+  top: calc(-8 * var(--u));
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  color: var(--c);
+  animation: lfall var(--t) linear var(--dl) infinite;
+}
+
+.lf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: lflip 2.2s ease-in-out var(--dl) infinite alternate;
+}
+
+@keyframes lfall {
+  from {
+    transform: translate(0, 0) rotate(var(--r));
+  }
+  to {
+    transform: translate(var(--sw), 112cqh) rotate(calc(var(--r) + 520deg));
+  }
+}
+
+@keyframes lflip {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.3);
+  }
+}
+
+.pt {
+  position: absolute;
+  top: calc(-6 * var(--u));
+  left: var(--x);
+  width: var(--s);
+  height: calc(var(--s) * 1.4);
+  border-radius: 80% 0 80% 0;
+  background: var(--c);
+  opacity: 0.9;
+  animation: lfall var(--t) linear var(--dl) infinite;
+  --r: 0deg;
+}
+
+.ds {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7cf 0%, rgba(255, 214, 120, 0.55) 40%, rgba(255, 214, 120, 0) 72%);
+  animation: twinkle var(--t) ease-in-out var(--dl) infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.7);
+  }
+}
+
+.bf {
+  position: absolute;
+  z-index: 3;
+  left: var(--x);
+  top: var(--y);
+  width: calc(7 * var(--u));
+  animation: bfly var(--t) ease-in-out var(--dl, 0s) infinite alternate;
+}
+
+.bf svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--c);
+  stroke: rgba(150, 70, 50, 0.5);
+  stroke-width: 0.6;
+}
+
+.bf__b {
+  fill: none;
+  stroke: #8a4a38;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.bf__w {
+  transform-origin: 20px 15px;
+  animation: flap 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.22);
+  }
+}
+
+@keyframes bfly {
+  from {
+    transform: translate(0, 0) rotate(-10deg);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(14deg);
+  }
+}
+
+/* ---------------------------------------------------------------- the poster (before opening) */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  transition:
+    opacity 0.9s ease,
+    visibility 0.9s;
+}
+
+.is-started .cover {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.open {
+  position: absolute;
+  left: 50%;
+  bottom: max(calc(17 * var(--u)), calc(env(safe-area-inset-bottom) + calc(13 * var(--u))));
+  padding: calc(2.8 * var(--u)) calc(8 * var(--u));
+  border: 1px solid #d9a940;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  font-family: var(--caps);
+  font-size: max(13px, calc(3.6 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: #6a2a16;
+  background: linear-gradient(180deg, #fffaf0, #f7dfb9);
+  box-shadow: 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(100, 40, 20, 0.35);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: openin 1s var(--ease) 0.8s both;
+}
+
+.open__ring {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid #f2cf7a;
+  border-radius: inherit;
+  animation: ringout 2.4s var(--ease) infinite;
+}
+
+@keyframes openin {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(3 * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes ringout {
+  to {
+    transform: scale(1.18, 1.5);
+    opacity: 0;
+  }
+}
+
+.cover__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(calc(7 * var(--u)), calc(env(safe-area-inset-bottom) + calc(4 * var(--u))));
+  text-align: center;
+  font-size: max(10px, calc(2.5 * var(--u)));
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6a2a16;
+  text-shadow: 0 0 8px rgba(255, 244, 232, 0.9);
+  animation: rise 1s var(--ease) 1.2s both;
+}
+
+/* ---------------------------------------------------------------- film chrome */
+.bars,
+.topbtns,
+.nav {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease 0.4s;
+}
+
+.is-started .bars,
+.is-started .topbtns,
+.is-started .nav {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bars {
+  position: absolute;
+  z-index: 20;
+  top: max(calc(3 * var(--u)), env(safe-area-inset-top));
+  left: calc(4 * var(--u));
+  right: calc(4 * var(--u));
+  display: flex;
+  gap: calc(1 * var(--u));
+}
+
+.bars span {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 248, 236, 0.65);
+  box-shadow: 0 0 0 1px rgba(110, 50, 30, 0.14);
+}
+
+.bars i {
+  display: block;
+  height: 100%;
+  background: var(--rust);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.topbtns {
+  position: absolute;
+  z-index: 20;
+  top: calc(max(calc(3 * var(--u)), env(safe-area-inset-top)) + calc(2.6 * var(--u)));
+  right: calc(4 * var(--u));
+  display: flex;
+  gap: calc(2 * var(--u));
+}
+
+.ic {
+  display: grid;
+  place-items: center;
+  width: max(32px, calc(8.4 * var(--u)));
+  height: max(32px, calc(8.4 * var(--u)));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 249, 238, 0.92);
+  box-shadow: 0 calc(1 * var(--u)) calc(2.4 * var(--u)) rgba(90, 40, 20, 0.28);
+  cursor: pointer;
+}
+
+.ic svg {
+  width: 52%;
+  height: 52%;
+  fill: none;
+  stroke: #6a2a16;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ic .i-speaker {
+  fill: #6a2a16;
+}
+
+.ic[aria-pressed='true'] .i-mute,
+.ic[aria-pressed='false'] .i-waves {
+  display: none;
+}
+
+.nav {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: max(calc(2.6 * var(--u)), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--u));
+  padding: calc(1.4 * var(--u));
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: rgba(255, 249, 238, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(90, 40, 20, 0.25);
+}
+
+.ic--nav {
+  box-shadow: none;
+  background: transparent;
+}
+
+.ic--nav .i-play,
+.ic--nav.is-paused .i-pause {
+  display: none;
+}
+
+.ic--nav.is-paused .i-play {
+  display: block;
+  fill: #6a2a16;
+  stroke: none;
+}
+
+.ic--nav .i-pause {
+  fill: #6a2a16;
+  stroke: none;
+}
+
+.nav__label {
+  min-width: calc(30 * var(--u));
+  max-width: calc(42 * var(--u));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: max(10px, calc(2.8 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #6a2a16;
+}
+
+.is-last .nav #next-btn {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* pausing freezes the words and the art (the clock stops too) */
+.is-paused .scene,
+.is-paused .scene *,
+.is-paused .fx * {
+  animation-play-state: paused !important;
+}
+
+/* ---------------------------------------------------------------- reduced motion: scenes still advance, movement inside them stops */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.2s !important;
+  }
+
+  .lf,
+  .pt,
+  .ds,
+  .bf,
+  .sheen {
+    display: none;
+  }
+
+  .photo--twirl .tw {
+    display: none;
+  }
+}
