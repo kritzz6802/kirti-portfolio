@@ -150,18 +150,21 @@ a {
   animation: settle 16s ease-out both;
 }
 
-.photo--hands {
-  --k0: 1.13;
-  transform-origin: 50% 20%;
+/* a looping clip laid over its still: invisible until it is really playing, so the still never flashes */
+.clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
 }
 
-.photo--arch {
-  --k0: 1.09;
-  transform-origin: 50% 70%;
-}
-
-.photo--twirl {
-  transform-origin: 20% 80%;
+.clip.is-live {
+  opacity: 1;
 }
 
 @keyframes settle {
@@ -179,10 +182,6 @@ a {
   pointer-events: none;
 }
 
-.veil--walk {
-  background: linear-gradient(180deg, rgba(255, 247, 238, 0.88) 0%, rgba(255, 247, 238, 0.5) 24%, rgba(255, 247, 238, 0) 42%);
-}
-
 .veil--hands {
   background: radial-gradient(54% 24% at 50% 50%, rgba(255, 240, 228, 0.62), rgba(255, 240, 228, 0) 100%);
 }
@@ -196,7 +195,7 @@ a {
 }
 
 .veil--final {
-  background: radial-gradient(40% 28% at 75% 24%, rgba(255, 244, 234, 0.7), rgba(255, 244, 234, 0) 100%);
+  background: radial-gradient(38% 30% at 71% 38%, rgba(255, 246, 238, 0.62), rgba(255, 246, 238, 0) 100%);
 }
 
 /* how scenes arrive and leave */
@@ -598,21 +597,8 @@ a {
 }
 
 /* ---- scene 3: Finally, wait is over */
-.frame {
-  position: absolute;
-  inset: calc(3.4 * var(--u));
-  border: 1px solid rgba(190, 140, 100, 0.5);
-  outline: 1px solid rgba(190, 140, 100, 0.28);
-  outline-offset: calc(-1.7 * var(--u));
-  opacity: 0;
-}
-
-.scene.is-on .frame {
-  animation: sfade 1s ease 0.4s both;
-}
-
 .txt--walk {
-  --top: 6.6cqh;
+  --top: 11.5cqh;
 }
 
 .fw {
@@ -646,6 +632,10 @@ a {
 .mono__svg {
   width: calc(19 * var(--u));
   overflow: visible;
+}
+
+.sc-hands .mono {
+  top: 7.5cqh;
 }
 
 .txt--hands {
@@ -691,7 +681,7 @@ a {
 .ringwrap {
   position: absolute;
   left: 50%;
-  top: 33cqh;
+  top: 45.3cqh;
   width: calc(74 * var(--u));
   height: calc(74 * var(--u));
   margin: calc(-37 * var(--u)) 0 0 calc(-37 * var(--u));
@@ -759,13 +749,47 @@ a {
   left: calc(5 * var(--u));
 }
 
+/* the engagement day, under the ring */
+.stdate {
+  position: absolute;
+  top: 66.5cqh;
+  left: 0;
+  right: calc(9 * var(--u)); /* nudged left, clear of the flower spray at the right */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(1.2 * var(--u));
+  text-align: center;
+  text-shadow: var(--halo);
+}
+
+.stdate__day {
+  font-family: var(--caps);
+  font-weight: 500;
+  font-size: calc(3 * var(--u));
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #7a4036;
+}
+
+.stdate__date {
+  font-family: var(--disp);
+  font-weight: 600;
+  font-size: calc(5 * var(--u));
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6e2f2c;
+}
+
 /* ---- scene 6: You are cordially invited */
 .txt--arch {
   --top: 6.2cqh;
 }
 
 .txt--arch .eyebrow {
-  color: #6c4a38;
+  color: #4f2f22;
+  font-weight: 600;
 }
 
 .orn--arch {
@@ -805,46 +829,23 @@ a {
   color: #6c4a38;
 }
 
-/* ---- scene 7: the card */
-.photo--twirl .tw {
-  opacity: 0;
-}
-
-.scene.is-on .photo--twirl .tw {
-  animation: twf 5s linear calc(var(--i) * 1s) infinite;
-}
-
-@keyframes twf {
-  0% {
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  20% {
-    opacity: 1;
-  }
-  28%,
-  100% {
-    opacity: 0;
-  }
-}
-
+/* ---- scene 7: the card (the couple twirl in the clip behind it) */
 .mono--final {
-  top: 2.2cqh;
-  left: calc(50 * var(--u));
-  right: calc(2 * var(--u));
+  top: 6.4cqh;
+  left: calc(40 * var(--u));
+  right: 0;
 }
 
 .mono--final .mono__svg {
-  width: calc(13.5 * var(--u));
+  width: calc(17 * var(--u));
 }
 
+/* the reel sets its card to the right of the couple, about 70% across */
 .card {
   position: absolute;
-  top: 10.4cqh;
-  left: calc(50 * var(--u));
-  right: calc(2 * var(--u));
+  top: 19.5cqh;
+  left: calc(40 * var(--u));
+  right: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -884,7 +885,7 @@ a {
 .big {
   font-family: var(--disp);
   font-weight: 600;
-  font-size: calc(3.2 * var(--u));
+  font-size: calc(3.5 * var(--u));
   line-height: 1.45;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -897,8 +898,8 @@ a {
 
 .small {
   margin-top: calc(-0.8 * var(--u));
-  font-size: calc(2.45 * var(--u));
-  font-weight: 600;
+  font-size: calc(2.6 * var(--u));
+  font-weight: 700;
   font-style: normal;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1341,10 +1342,6 @@ a {
   .ds,
   .bf,
   .sheen {
-    display: none;
-  }
-
-  .photo--twirl .tw {
     display: none;
   }
 }

@@ -8,6 +8,9 @@
      -> "Save the Date" (golden ring) -> "You are cordially invited" (arch)
      -> the date, time and venue card (the couple twirl)
 
+   The four illustrated scenes (walk, hands, arch, twirl) are short looping video clips
+   (assets/video/*.mp4) laid over their still picture (assets/scenes/*.jpg).
+
    Wording comes from core.js (invitationData); pictures are assets/scenes/*.jpg and
    the drawn pieces come from art.js. Each scene plays on its own timer; the words
    are timed with CSS delays (--d) so they land together with the art.
@@ -25,11 +28,10 @@ const bl = (cls, html, d = 0, tag = 'span') => `<${tag} class="${cls} bl" style=
 const photo = (key, cls = '') =>
   `<div class="photo photo--${key} ${cls}"><img src="assets/scenes/${key}.jpg" alt="" width="768" height="1344" decoding="async" draggable="false" /></div>`
 
-// the couple's twirl: the standing picture stays underneath, four more poses fade over it one after another
-function twirl() {
-  const frames = [1, 2, 3, 4].map((i) => `<img class="tw" style="--i:${i}" src="assets/scenes/twirl-${i}.jpg" alt="" width="768" height="1344" decoding="async" draggable="false" />`).join('')
-  return `<div class="photo photo--twirl"><img src="assets/scenes/twirl-0.jpg" alt="" width="768" height="1344" decoding="async" draggable="false" />${frames}</div>`
-}
+// a picture that comes alive: the still sits underneath (it is also the clip's first and last frame, so the
+// hand-over is invisible) and a short looping clip plays on top once the scene is on screen
+const clip = (key, cls = '') =>
+  `<div class="photo photo--clip photo--still ${cls}"><img src="assets/scenes/${key}.jpg" alt="" width="768" height="1360" decoding="async" draggable="false" /><video class="clip" data-src="assets/video/${key}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></div>`
 
 /* ---------------------------------------------------------------- the scenes
    ms    = how long until the next scene starts
@@ -69,7 +71,7 @@ function buildScenes() {
     label: 'Finally, the wait is over',
     ms: 6000,
     enter: 'fade',
-    art: `${photo('walk')}<div class="veil veil--walk" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div>`,
+    art: `${clip('walk')}`,
     text: `<div class="txt txt--walk">
         ${rv('eyebrow', 'Engagement Moment', 0.7)}
         <h2 class="fw" aria-label="Finally, the wait is over">${bl('', 'Finally', 1.2)}${bl('', 'Wait is', 2.1)}${bl('', 'Over', 3.0)}</h2>
@@ -86,7 +88,7 @@ function buildScenes() {
     ms: 7000,
     enter: 'fade',
     exit: 'iris',
-    art: `${photo('hands', 'photo--out')}<div class="veil veil--hands" aria-hidden="true"></div>`,
+    art: `${clip('hands')}<div class="veil veil--hands" aria-hidden="true"></div>`,
     text: `${rv('mono', Art.monogram(), 0.8, 'div')}
       <div class="txt txt--hands">
         <h2 class="nm2" aria-label="${e(F.bride.name)} and ${e(F.groom.name)}">${bl('', e(F.bride.name), 1.3)}${bl('and', 'and', 2.0)}${bl('', e(F.groom.name), 2.5)}</h2>
@@ -105,6 +107,7 @@ function buildScenes() {
     art: `${photo('datecard')}<div class="veil veil--date" aria-hidden="true"></div>`,
     text: `<div class="ringwrap"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="ring__c ring__c--soft" cx="100" cy="100" r="92" pathLength="1"/><circle class="ring__c" cx="100" cy="100" r="92" pathLength="1"/></svg>
         <p class="std" aria-label="Save the date">${bl('', 'Save', 1.5)}${bl('', 'the', 2.4)}${bl('', 'Date', 3.2)}</p></div>
+      <div class="stdate">${rv('stdate__day', `${e(F.weekday)}`, 4.3)}${rv('stdate__date', `${e(F.dateLine)}`, 4.8)}</div>
       ${Art.butterfly('--x:12cqw;--y:62cqh;--dx:16cqw;--dy:-12cqh;--t:10s;--c:#f2a090')}
       ${Art.butterfly('--x:82cqw;--y:44cqh;--dx:-12cqw;--dy:-5cqh;--t:12s;--c:#f6bb9f;--dl:-4s')}`,
   })
@@ -115,7 +118,7 @@ function buildScenes() {
     label: 'You are cordially invited',
     ms: 6500,
     enter: 'slide',
-    art: `${photo('arch')}<div class="veil veil--arch" aria-hidden="true"></div>`,
+    art: `${clip('arch')}<div class="veil veil--arch" aria-hidden="true"></div>`,
     text: `<div class="txt txt--arch">
         ${rv('eyebrow eyebrow--sm', 'You are cordially invited to the<br>engagement ceremony of', 1.1)}
         ${Art.orn('orn--arch rv" style="--d:1.8s')}
@@ -131,7 +134,7 @@ function buildScenes() {
     label: 'See you there',
     ms: 0,
     enter: 'fade',
-    art: `${twirl()}<div class="veil veil--final" aria-hidden="true"></div>`,
+    art: `${clip('twirl')}<div class="veil veil--final" aria-hidden="true"></div>`,
     text: `${rv('mono mono--final', Art.monogram(), 0.7, 'div')}
       <div class="card">
         <div class="card__row card__row--date">${rv('', Art.icon('calendar'), 1.2, 'span')}
@@ -182,6 +185,31 @@ function init() {
   const label = $('#label')
   const pauseBtn = $('#pause-btn')
   const music = createMusic(F.music, $('#sound-btn'))
+
+  // ---- the looping clips: fetched a scene or two ahead, played only while their scene is on screen
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches // then the stills stay still
+  const clipOf = (sc) => sc && sc.querySelector('video.clip')
+  function warm(sc) {
+    const v = clipOf(sc)
+    if (!v || REDUCED || v.dataset.warm) return
+    v.dataset.warm = '1'
+    v.addEventListener('playing', () => v.classList.add('is-live'), { once: true })
+    v.src = v.dataset.src
+    v.load()
+  }
+  function playClip(sc) {
+    const v = clipOf(sc)
+    if (!v || REDUCED) return
+    warm(sc)
+    try {
+      v.currentTime = 0
+    } catch {
+      /* not loaded yet: it starts from the beginning anyway */
+    }
+    v.play()?.catch(() => {})
+  }
+  const stopClip = (sc) => clipOf(sc)?.pause()
+  warm(scenes.find(clipOf)) // the first clip starts downloading while the seal waits for the tap
   let index = -1
   let t0 = 0
   let elapsed = 0
@@ -215,6 +243,7 @@ function init() {
       if (s !== prev && s !== next) {
         s.classList.remove('is-on', 'is-out')
         s.style.zIndex = ''
+        stopClip(s)
       }
     })
     const under = next.dataset.enter === 'under'
@@ -224,7 +253,10 @@ function init() {
       prev.style.zIndex = under ? 3 : 2
       prev.classList.add('is-out')
       clearTimeout(prev._t)
-      prev._t = setTimeout(() => prev.classList.remove('is-on', 'is-out'), 1500)
+      prev._t = setTimeout(() => {
+        prev.classList.remove('is-on', 'is-out')
+        stopClip(prev)
+      }, 1500)
       prev.setAttribute('aria-hidden', 'true')
     }
     index = n
@@ -234,6 +266,9 @@ function init() {
     next.style.zIndex = under ? 1 : 3
     next.classList.add('is-on')
     next.setAttribute('aria-hidden', 'false')
+    playClip(next)
+    warm(scenes[n + 1])
+    warm(scenes[n + 2])
     label.textContent = list[n].label
     stage.dataset.scene = list[n].key
     stage.classList.toggle('is-last', n === scenes.length - 1)
@@ -249,6 +284,8 @@ function init() {
     stage.classList.toggle('is-paused', on)
     pauseBtn.setAttribute('aria-label', on ? 'Play' : 'Pause')
     pauseBtn.classList.toggle('is-paused', on)
+    const v = clipOf(scenes[index])
+    if (v && !REDUCED) on ? v.pause() : v.play()?.catch(() => {})
     if (!on) t0 = performance.now() - elapsed
   }
 

@@ -1,7 +1,7 @@
 /* =============================================================================
    Small drawn pieces: the maple leaf, the wax seal, the KD monogram, the leaf
    wreath around Ganesha, butterflies, the gold divider and the card icons.
-   Everything is original SVG; nothing is taken from the reference reel.
+   These SVG pieces are original drawings (the pictures in assets/ are separate, see README.md).
    ========================================================================== */
 
 'use strict'
