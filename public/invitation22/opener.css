@@ -1,0 +1,327 @@
+/* Vivah Patra. Timeline (from the tap):
+   0 - 0.6 s the badge fades, 0.6 - 2.4 s the four flaps unfold (top, bottom, left, right),
+   2.3 - 4.2 s the painting opens out to fill the screen, 3 - 8.5 s the couple walk towards the mandap
+   and the camera drifts closer, then the names (kit.js: `ms`). */
+
+body.theme-vivah {
+  --cover-ink: #5b2233;
+  --cover-sub: #a98543;
+  --open-bg: rgba(106, 42, 59, 0.92);
+  --open-ink: #fff3d6;
+  --open-line: #c9a24b;
+  --open-hint: #6a4a3a;
+  --cover-top: 8%;
+  --txt-top: 8.5%;
+  --scroll-ink: #6a2a3b;
+  --open-bottom: 5%;
+}
+
+.theme-vivah .cover-top b {
+  font-size: 38px;
+}
+
+.vp-bg {
+  inset: 0;
+  background:
+    linear-gradient(180deg, #d8cdbe 0%, #d7cab8 52%, #c3b6a6 100%);
+}
+
+.vp-scene {
+  inset: 0;
+  clip-path: inset(33.125% 17.2222% 30% 17.2222% round 4px);
+  transform-origin: 50% 60%;
+}
+
+.vp-scene {
+  filter: brightness(0.86) sepia(0.28) saturate(0.85);
+}
+
+.vp-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(70, 42, 16, 0.4), rgba(70, 42, 16, 0) 24%, rgba(45, 28, 12, 0) 78%, rgba(45, 28, 12, 0.25));
+}
+
+.vp-scene svg {
+  position: absolute;
+}
+
+/* the walking couple (units are the scene's 360 x 640) */
+.vp-couple {
+  transform: translate(195px, 588px) scale(1);
+}
+
+.vp-bob {
+  animation: none;
+}
+
+.vp-skirt,
+.vp-dup {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.vpp {
+  position: absolute;
+  top: -5%;
+  width: 3%;
+  aspect-ratio: 1 / 1.3;
+  border-radius: 60% 40% 60% 40%;
+  background: linear-gradient(135deg, #ffd0da, #f08ba2);
+  opacity: 0;
+}
+
+.vp-petals {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* the envelope */
+.vp-env {
+  inset: 0;
+  z-index: 10;
+  perspective: 1100px;
+  filter: drop-shadow(0 16px 24px rgba(92, 40, 30, 0.35));
+  pointer-events: none;
+}
+
+.vp-env > * {
+  position: absolute;
+}
+
+.vp-fl {
+  transform-style: preserve-3d;
+}
+
+.vp-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.vp-face svg {
+  position: absolute;
+}
+
+.vp-inn {
+  transform: rotateX(180deg);
+}
+
+.vp-left .vp-inn,
+.vp-right .vp-inn {
+  transform: rotateY(180deg);
+}
+
+.vp-badge {
+  z-index: 8;
+  left: 41.5%;
+  width: 17%;
+  aspect-ratio: 1;
+  top: 47.8%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
+  animation: vpbreathe 2.6s ease-in-out infinite;
+}
+
+.vp-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes vpbreathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* ------------------------------------------------ the timeline */
+.is-playing .vp-badge {
+  animation: vpbadge 0.56s ease 0.08s both;
+}
+
+@keyframes vpbadge {
+  to {
+    opacity: 0;
+    transform: scale(1.5) rotate(40deg);
+  }
+}
+
+.is-playing .vp-top {
+  animation: vptop 0.96s cubic-bezier(0.45, 0, 0.25, 1) 0.48s both;
+}
+
+.is-playing .vp-bottom {
+  animation: vpbottom 0.96s cubic-bezier(0.45, 0, 0.25, 1) 0.72s both;
+}
+
+.is-playing .vp-left {
+  animation: vpleft 0.96s cubic-bezier(0.45, 0, 0.25, 1) 0.96s both;
+}
+
+.is-playing .vp-right {
+  animation: vpright 0.96s cubic-bezier(0.45, 0, 0.25, 1) 1.20s both;
+}
+
+@keyframes vptop {
+  to {
+    transform: rotateX(180deg);
+  }
+}
+
+@keyframes vpbottom {
+  to {
+    transform: rotateX(-180deg);
+  }
+}
+
+@keyframes vpleft {
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes vpright {
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+.is-playing .vp-env {
+  animation: vpenvout 0.96s ease 2.32s both;
+}
+
+@keyframes vpenvout {
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.is-playing .vp-scene {
+  animation:
+    vpopen 1.52s cubic-bezier(0.55, 0, 0.2, 1) 1.84s both,
+    vpzoom 5.20s ease-in-out 1.84s both;
+}
+
+.vp-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% 46%, #fffaea 0%, #f7e8c4 55%, #ecd5a6 100%);
+}
+
+.is-playing .vp-glow {
+  animation: vpglow 3.1s ease-in-out 1.3s both;
+}
+
+@keyframes vpglow {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  72% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vpopen {
+  to {
+    clip-path: inset(0% 0% 0% 0% round 0);
+  }
+}
+
+@keyframes vpzoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.is-playing .vp-couple {
+  animation: vpwalk 4.96s cubic-bezier(0.3, 0.1, 0.5, 1) 2.40s both;
+}
+
+@keyframes vpwalk {
+  from {
+    transform: translate(195px, 588px) scale(1);
+  }
+  to {
+    transform: translate(188px, 478px) scale(0.6);
+  }
+}
+
+.is-playing .vp-bob {
+  animation: vpbob 0.78s ease-in-out 2.4s infinite alternate;
+}
+
+@keyframes vpbob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+.is-playing .vp-skirt {
+  animation: vpsway 0.78s ease-in-out 2.4s infinite alternate;
+}
+
+@keyframes vpsway {
+  from {
+    transform: skewX(-2.4deg);
+  }
+  to {
+    transform: skewX(2.4deg);
+  }
+}
+
+.is-playing .vp-dup {
+  animation: vpsway 1.4s ease-in-out 2.4s infinite alternate-reverse;
+}
+
+.is-playing .vpp {
+  animation: vpfall var(--t) linear calc(var(--d) + 2.4s) infinite;
+}
+
+@keyframes vpfall {
+  0% {
+    top: -5%;
+    opacity: 0;
+    transform: translateX(0) rotate(var(--r));
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 104%;
+    opacity: 0.9;
+    transform: translateX(calc(var(--w) * 1cqw)) rotate(calc(var(--r) + 300deg));
+  }
+}
+
+/* skipping, or reduced motion: jump every animation to its last frame (loops just stop) */
+.is-skipped .op-box *,
+.is-skipped .op-box *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .op-box *,
+  .is-playing .op-box *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

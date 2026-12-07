@@ -1,0 +1,400 @@
+/* Mehroon Lifafa: envelope, seal, light and the rising card. Timeline (from the tap, 7.94 s in all):
+   0 - 0.9 s the seal shakes, 0.9 - 2.0 s it cracks and falls, 2.0 - 3.6 s the flap opens,
+   2.5 - 7.1 s light spills out, 3.9 - 6.4 s the card rises, 6.2 - 7.8 s foil shine, then the names (kit.js: `ms`). */
+
+.theme-mehroon .hero__veil {
+  display: none;
+}
+
+/* the names sit on the card (54% of the film box wide), so they scale with the box, not the screen */
+body.theme-mehroon .op-box {
+  container-type: inline-size;
+}
+
+body.theme-mehroon .hero__txt {
+  left: 26.5cqw;
+  right: 26.5cqw;
+  top: 48.8%;
+  padding: 0;
+}
+
+body.theme-mehroon .hero__txt .kick {
+  font-size: 5.4cqw;
+}
+
+body.theme-mehroon .hero__txt .nm {
+  font-size: 12.6cqw;
+}
+
+body.theme-mehroon .hero__txt .amp {
+  font-size: 7cqw;
+  margin: 2px 0 0;
+}
+
+body.theme-mehroon .hero__txt .par {
+  font-size: 3.9cqw;
+  line-height: 1.3;
+  max-width: none;
+}
+
+body.theme-mehroon .hero__txt .when {
+  font-size: 2.9cqw;
+  letter-spacing: 0.12em;
+  margin-top: 2.8cqw;
+  max-width: none;
+}
+
+.mb-bg {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 40% at 50% 53%, rgba(96, 28, 36, 0.85) 0%, rgba(96, 28, 36, 0) 100%),
+    linear-gradient(180deg, #4d392f 0%, #3a2420 42%, #32191a 64%, #3c2b28 100%);
+}
+
+.mb-sparks,
+.mb-sparks .sp {
+  position: absolute;
+}
+
+.mb-sparks {
+  inset: 0;
+}
+
+.mb-sparks .sp {
+  width: calc(var(--s) * 1.4%);
+  aspect-ratio: 1;
+  max-width: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, rgba(255, 220, 130, 0.5) 40%, transparent 70%);
+  opacity: 0;
+  animation: mbtwinkle 3.4s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes mbtwinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.2);
+  }
+}
+
+.mb-env {
+  left: 11.6667%;
+  width: 76.6667%;
+  top: 38.4375%;
+  height: 29.375%;
+}
+
+.mb-back {
+  z-index: 1;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(45deg, rgba(230, 192, 106, 0.16) 0 1px, transparent 1px 12px),
+    linear-gradient(180deg, #2c0510, #5a0e22);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+}
+
+.mb-front {
+  z-index: 3;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+
+.mb-glow {
+  z-index: 2;
+  left: -12%;
+  width: 124%;
+  top: 14%;
+  height: 40%;
+  background: radial-gradient(closest-side, rgba(255, 224, 140, 0.95) 0%, rgba(255, 176, 66, 0.45) 46%, transparent 72%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: scale(0.25);
+}
+
+/* light that climbs to the top of the frame as the card is lifted out */
+.mb-beam {
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 60% 34% at 50% 6%, rgba(255, 196, 108, 0.85) 0%, rgba(255, 170, 80, 0) 100%),
+    linear-gradient(180deg, rgba(255, 190, 110, 0.4) 0%, rgba(255, 190, 110, 0) 46%);
+}
+
+.is-playing .mb-beam {
+  animation: mbbeam 3.3s ease-in-out 3s both;
+}
+
+@keyframes mbbeam {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.78;
+  }
+  65% {
+    opacity: 0.66;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* flap: outside velvet and inside lining, hinged on the top edge */
+.mb-flap {
+  z-index: 7;
+  height: 14.6875%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.mb-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.mb-face.mb-in {
+  transform: rotateX(180deg);
+}
+
+/* the seal */
+.mb-seal {
+  z-index: 9;
+  left: 41.5%;
+  width: 17%;
+  aspect-ratio: 1;
+  top: 47.8%;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
+  animation: mbbreathe 2.6s ease-in-out infinite;
+}
+
+@keyframes mbbreathe {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.mb-seal__h {
+  position: absolute;
+  inset: 0;
+}
+
+.mb-seal__h svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mb-seal__l {
+  clip-path: polygon(0 0, 53% 0, 46% 18%, 55% 36%, 45% 54%, 56% 72%, 48% 100%, 0 100%);
+}
+
+.mb-seal__r {
+  clip-path: polygon(53% 0, 100% 0, 100% 100%, 48% 100%, 56% 72%, 45% 54%, 55% 36%, 46% 18%);
+}
+
+/* the card (final size and place; it starts small inside the envelope) */
+.mb-card {
+  left: 23%;
+  width: 54%;
+  top: 23.5%;
+  height: 50.625%;
+  z-index: 2;
+  transform: translateY(5%) scale(0.34);
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.5));
+}
+
+.mb-card__art {
+  position: absolute;
+  inset: 0;
+}
+
+.mb-card__sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.mb-card__sheen::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  transform: skewX(-18deg);
+}
+
+/* ------------------------------------------------ the timeline */
+.is-playing .mb-seal {
+  animation: mbshake 0.87s ease-in-out 0s 1 both;
+}
+
+.is-playing .mb-seal__l {
+  animation: mbcrackL 1.12s cubic-bezier(0.4, 0, 0.6, 1) 0.87s both;
+}
+
+.is-playing .mb-seal__r {
+  animation: mbcrackR 1.12s cubic-bezier(0.4, 0, 0.6, 1) 0.87s both;
+}
+
+@keyframes mbshake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  15% {
+    transform: translateX(-3%) rotate(-4deg);
+  }
+  35% {
+    transform: translateX(3%) rotate(4deg);
+  }
+  55% {
+    transform: translateX(-2.5%) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(2.5%) rotate(3deg);
+  }
+}
+
+@keyframes mbcrackL {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translate(-14%, 4%) rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-46%, 190%) rotate(-38deg);
+    opacity: 0;
+  }
+}
+
+@keyframes mbcrackR {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translate(14%, 4%) rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(46%, 210%) rotate(42deg);
+    opacity: 0;
+  }
+}
+
+.is-playing .mb-flap {
+  animation: mbflap 1.61s cubic-bezier(0.5, 0, 0.25, 1) 2s both;
+}
+
+@keyframes mbflap {
+  0% {
+    transform: rotateX(0);
+    z-index: 7;
+  }
+  50% {
+    z-index: 7;
+  }
+  52% {
+    z-index: 1;
+  }
+  100% {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+}
+
+.is-playing .mb-glow {
+  animation: mbglow 4.6s ease-out 2.5s both;
+}
+
+@keyframes mbglow {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.is-playing .mb-card {
+  animation: mbrise 2.5s cubic-bezier(0.45, 0, 0.2, 1) 3.9s both;
+}
+
+@keyframes mbrise {
+  0% {
+    transform: translateY(5%) scale(0.34);
+    z-index: 2;
+  }
+  26% {
+    transform: translateY(-11%) scale(0.38);
+    z-index: 2;
+  }
+  34% {
+    z-index: 8;
+  }
+  100% {
+    transform: none;
+    z-index: 8;
+  }
+}
+
+.is-playing .mb-back,
+.is-playing .mb-front,
+.is-playing .mb-flap .mb-face {
+  animation: mbgone 1s ease 5.8s both;
+}
+
+@keyframes mbgone {
+  to {
+    opacity: 0;
+  }
+}
+
+.is-playing .mb-card__sheen::after {
+  animation: mbsheen 1.6s ease-in-out 6.2s both;
+}
+
+@keyframes mbsheen {
+  to {
+    left: 120%;
+  }
+}
+
+/* skipping, or reduced motion: jump every animation to its last frame */
+.is-skipped .op-box *,
+.is-skipped .op-box *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .op-box *,
+  .is-playing .op-box *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

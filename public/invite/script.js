@@ -6,6 +6,34 @@
 
 const INVITATIONS = [
   {
+    route: '../invitation20/',
+    name: 'The Swarna Mahal',
+    tag: 'Film invitation',
+    text: 'Gold embossed palace doors swing open and the camera glides down a chandelier-lit marble aisle of white roses to the mandap, then the names appear. A full invitation scrolls below: scratch to reveal the date, light the diyas, meet the families behind palace windows, open the shagun box, then RSVP on WhatsApp.',
+    colours: ['#5a1226', '#d9a640', '#fff3d6'],
+  },
+  {
+    route: '../invitation21/',
+    name: 'The Hans Mahal',
+    tag: 'Film invitation',
+    text: 'A chocolate envelope embossed with copper roses breaks its blush wax seal, golden light bursts out and a lake palace with two swans appears at sunset. Below it: scratch the date, bloom the lotuses, open the love letter and reply on WhatsApp.',
+    colours: ['#4a2519', '#d9985a', '#e5a1a3'],
+  },
+  {
+    route: '../invitation22/',
+    name: 'The Vivah Patra',
+    tag: 'Film invitation',
+    text: 'An ivory lace-embossed envelope unfolds on all four sides into a painted garden where the couple walk hand in hand towards a floral mandap. The full invitation follows: scratch the date, the countdown, every celebration and the RSVP.',
+    colours: ['#fff2e4', '#c9a24b', '#d9425a'],
+  },
+  {
+    route: '../invitation23/',
+    name: 'The Mehroon Lifafa',
+    tag: 'Film invitation',
+    text: 'A maroon velvet envelope: its gold wax seal cracks, golden light spills out and an ivory gold-foil card rises with the names. The full invitation follows: scratch the date, the countdown, every celebration and the RSVP.',
+    colours: ['#5b0e1e', '#e6c06a', '#fbf1dc'],
+  },
+  {
     route: '../invitation19/',
     name: 'The Autumn Engagement',
     tag: 'Engagement film',

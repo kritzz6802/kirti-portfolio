@@ -1,0 +1,293 @@
+/* Swarna Mahal. Timeline (from the tap):
+   0.15 s light shows at the seam, 0.5 - 3.0 s the doors swing open, 1.2 - 3.4 s the hall brightens,
+   1.9 - 5.5 s the doorway rushes past the camera, 2.2 - 7.4 s the dolly down the aisle (the layer
+   keyframes are generated in opener.js), then the names (kit.js: `ms`). */
+
+body.theme-swarna {
+  --cover-ink: #5c1424;
+  --cover-sub: #9a6a1c;
+  --open-bg: rgba(92, 20, 36, 0.92);
+  --open-ink: #fbe9b0;
+  --open-line: #c8923a;
+  --open-hint: #6a4a3a;
+  --cover-top: 6.5%;
+  --txt-top: 8.5%;
+  --scroll-ink: #fff3d6;
+  --open-bottom: 14px;
+}
+
+.theme-swarna .open-hint {
+  display: none;
+}
+
+.theme-swarna .cover-top b {
+  font-size: 36px;
+}
+
+.sw-base {
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 48%, #8a6a46 0%, #6a5036 55%, #3a2a1a 100%);
+}
+
+.swl {
+  will-change: transform, opacity;
+}
+
+.sw-dim {
+  inset: 0;
+  z-index: 19;
+  background: #1c140a;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.sw-petals {
+  inset: 0;
+  z-index: 18;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.swp {
+  position: absolute;
+  top: -6%;
+  width: 3.4%;
+  aspect-ratio: 1 / 1.35;
+  border-radius: 60% 40% 60% 40%;
+  background: linear-gradient(135deg, #ffffff, #f7d6de);
+  opacity: 0;
+}
+
+.is-playing .swp {
+  animation: swfall var(--t) linear calc(var(--d) + 1s) infinite;
+}
+
+@keyframes swfall {
+  0% {
+    top: -6%;
+    opacity: 0;
+    transform: translateX(0) rotate(var(--r));
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 106%;
+    opacity: 0.9;
+    transform: translateX(calc(var(--w) * 1cqw)) rotate(calc(var(--r) + 320deg));
+  }
+}
+
+/* the doorway */
+.sw-portal {
+  inset: 0;
+  z-index: 20;
+  perspective: 1100px;
+  transform-origin: 50% 49.7%;
+  pointer-events: none;
+}
+
+.sw-portal > * {
+  position: absolute;
+}
+
+.sw-frame {
+  inset: 0;
+  z-index: 3;
+}
+
+.sw-frame > svg,
+.sw-door > svg {
+  position: absolute;
+}
+
+.sw-door {
+  top: 20.3125%;
+  height: 71.0938%;
+  width: 33.3333%;
+  z-index: 1;
+  overflow: hidden;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.35));
+}
+
+.sw-door::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 50%, rgba(226, 212, 184, 0.55));
+}
+
+.sw-doorL {
+  left: 16.6667%;
+  transform-origin: 0 50%;
+}
+
+.sw-doorR {
+  left: 50%;
+  transform-origin: 100% 50%;
+}
+
+.sw-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.5) 50%, transparent 68%);
+  transform: translateX(-130%);
+  animation: swshine 4.6s ease-in-out 1.2s infinite;
+}
+
+@keyframes swshine {
+  0%,
+  45% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+.sw-seam {
+  left: 49.6%;
+  width: 0.8%;
+  top: 20.3125%;
+  height: 71.0938%;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent, #fff3c4 15%, #ffe08a 50%, #fff3c4 85%, transparent);
+  filter: blur(2.5px);
+  opacity: 0;
+}
+
+/* ------------------------------------------------ the timeline */
+.is-playing .sw-seam {
+  animation: swseam 2.6s ease 0.15s both;
+}
+
+@keyframes swseam {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+  35% {
+    opacity: 1;
+    transform: scaleX(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(14);
+  }
+}
+
+.is-playing .sw-doorL {
+  animation: swdoorL 2.5s cubic-bezier(0.5, 0, 0.2, 1) 0.5s both;
+}
+
+.is-playing .sw-doorR {
+  animation: swdoorR 2.5s cubic-bezier(0.5, 0, 0.2, 1) 0.5s both;
+}
+
+@keyframes swdoorL {
+  to {
+    transform: rotateY(98deg);
+  }
+}
+
+@keyframes swdoorR {
+  to {
+    transform: rotateY(-98deg);
+  }
+}
+
+.is-playing .sw-dim {
+  animation: swdim 2.4s ease 1.2s both;
+}
+
+@keyframes swdim {
+  to {
+    opacity: 0;
+  }
+}
+
+.is-playing .sw-portal {
+  animation: swportal 3.6s cubic-bezier(0.55, 0, 0.35, 1) 1.9s both;
+}
+
+@keyframes swportal {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4.4);
+    opacity: 0;
+  }
+}
+
+/* light floods out as the doors open, and the hall dims a moment as the camera passes the doorway */
+.sw-bloom,
+.sw-passdim {
+  inset: 0;
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sw-bloom {
+  background: radial-gradient(ellipse 80% 70% at 50% 48%, #fff0b8 0%, #f1cf86 45%, #d9b068 100%);
+}
+
+.sw-passdim {
+  background: #3a2810;
+}
+
+.is-playing .sw-bloom {
+  animation: swbloom 2.8s ease-in-out 0.9s both;
+}
+
+@keyframes swbloom {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.is-playing .sw-passdim {
+  animation: swpassdim 2.4s ease-in-out 2.9s both;
+}
+
+@keyframes swpassdim {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* skipping, or reduced motion: jump every animation to its last frame (loops just stop) */
+.is-skipped .op-box *,
+.is-skipped .op-box *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .op-box *,
+  .is-playing .op-box *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
